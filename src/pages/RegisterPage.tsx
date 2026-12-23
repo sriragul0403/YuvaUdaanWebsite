@@ -532,7 +532,7 @@ export function RegisterPage() {
                     done
                       ? 'border-emerald-400 bg-emerald-500 text-white shadow-[0_0_18px_rgba(52,211,153,0.5)]'
                       : active
-                      ? 'border-[#FFFFFF] bg-gradient-to-br from-white to-zinc-300 text-white shadow-[0_0_24px_rgba(255,255,255,0.65)] scale-110'
+                      ? 'border-[#FFFFFF] bg-gradient-to-br from-white to-zinc-300 text-black shadow-[0_0_24px_rgba(255,255,255,0.65)] scale-110'
                       : 'border-white/15 bg-[#121215] text-[#F4F4F5]/75'
                   }`}
                 >
@@ -1420,9 +1420,15 @@ export function RegisterPage() {
                 </div>
                 <div>
                   <strong>Faculty Coordinator:</strong> {selectedContest.facultyCoordinator}
+                  {selectedContest.facultyPhone ? ` (${selectedContest.facultyPhone})` : ''}
                 </div>
                 <div>
-                  <strong>Student Coordinator(s):</strong> {selectedContest.studentCoordinators}
+                  <strong>Student Coordinator(s):</strong>{' '}
+                  {selectedContest.studentCoordinatorList?.length
+                    ? selectedContest.studentCoordinatorList
+                        .map((sc) => (sc.phone ? `${sc.name} (${sc.phone})` : sc.name))
+                        .join(' • ')
+                    : selectedContest.studentCoordinators}
                 </div>
               </div>
 

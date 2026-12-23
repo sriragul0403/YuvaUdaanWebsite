@@ -120,6 +120,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 Jan 2027 (Problem Card: 31 Dec)',
     submissionRequired: 'Proof Folder (5 Jan) • Signed Problem Card (31 Dec)',
     facultyCoordinator: 'Dr. T. Thangaselvi, ASP, ECE',
+    facultyPhone: '+91 96008 32418',
     studentCoordinators: 'Manoj S – ECE • Magdalene – ECE',
     budgetLimit: 'Prototype up to ₹5,000 (₹0 ideas welcome)',
     aim: 'During the winter vacation, find a real problem in a real community (excluding Thathamangalam) and propose a solution, with proof that you were there.',
@@ -172,6 +173,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: 'None (register your stall)',
     submissionRequired: 'Nothing (register your stall by 28 Dec)',
     facultyCoordinator: 'Mr. N. Periyasamy, AP, Mech',
+    facultyPhone: '+91 98948 05100',
     studentCoordinators: 'Rohith – Mechanical • Stephen Raj – Mechanical',
     aim: 'Sell your own creations and learn how to run a small business. Turn your skill into a mini-brand: a name, a tagline, a price card, and a 30-second pitch.',
     whatYouDo: [
@@ -275,6 +277,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 January 2027',
     submissionRequired: '6-slide deck and 1-page data sheet (by 5 Jan)',
     facultyCoordinator: 'Dr. V. Ashok Kumar, AP, EEE',
+    facultyPhone: '+91 95789 49409',
     studentCoordinators: 'Karthigai Selvan Pon – EEE • Vishnuram B K – EEE',
     aim: 'Measure the energy, water or waste of one campus place and show how to use less.',
     whatYouDo: [
@@ -651,7 +654,8 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 January 2027',
     submissionRequired: '2-page Solution Proposal (by 5 Jan)',
     facultyCoordinator: 'Dr. A. Joseph Sagaya Kennedy, ASP, Physics',
-    studentCoordinators: '3rd Year CSE Students',
+    facultyPhone: '+91 88705 94450',
+    studentCoordinators: 'K Sriragul – CSE • Srithar – CSE',
     budgetLimit: 'Prototype up to ₹5,000',
     aim: 'The college has already collected the problems of Thathamangalam village (56 field surveys, pop. 2,500). Propose the best practical solution to one of TH-01 to TH-10. Top 3 solutions are recommended for adoption in the village!',
     whatYouDo: [

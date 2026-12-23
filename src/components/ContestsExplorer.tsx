@@ -218,7 +218,7 @@ export function ContestsExplorer({ onSelectContest }: { onSelectContest: (c: Con
                 key={tab.id}
                 onClick={() => setFilter(tab.id)}
                 className={`relative shrink-0 whitespace-nowrap rounded-xl px-2.5 py-1.5 text-[10.5px] font-bold transition sm:px-4 sm:py-2 sm:text-sm ${
-                  active ? 'text-white' : 'text-[#F4F4F5] hover:text-white'
+                  active ? 'text-black' : 'text-[#F4F4F5] hover:text-white'
                 }`}
               >
                 {active && (
@@ -233,7 +233,7 @@ export function ContestsExplorer({ onSelectContest }: { onSelectContest: (c: Con
                   <span className="hidden sm:inline">{tab.label}</span>
                   <span
                     className={`rounded-full px-1 py-0.5 text-[9px] leading-none sm:px-1.5 sm:text-[10px] ${
-                      active ? 'bg-white/20 text-white' : 'bg-white/10 text-[#F4F4F5]'
+                      active ? 'bg-black/15 text-black' : 'bg-white/10 text-[#F4F4F5]'
                     }`}
                   >
                     {tab.count}

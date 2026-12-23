@@ -33,7 +33,7 @@ export function Footer() {
           <span style="font-size:11px;font-weight:700;padding:3px 8px;border-radius:20px;background:#F4F4F5;color:#71717A;">${c.type === 'primary' ? 'PRIMARY' : 'ADD-ON'} • ${c.minTeamSize}–${c.maxTeamSize} Members</span>
         </div>
         <p style="margin:6px 0;font-size:12px;color:#334155;"><strong>Venue:</strong> ${c.venue} | <strong>Timing:</strong> ${c.timing} | <strong>Deadline:</strong> ${c.submissionDeadline}</p>
-        <p style="margin:4px 0;font-size:12px;color:#0f172a;"><strong>Faculty Coordinator:</strong> ${c.facultyCoordinator}<br/><strong>Student Coordinator(s):</strong> ${c.studentCoordinators}</p>
+        <p style="margin:4px 0;font-size:12px;color:#0f172a;"><strong>Faculty Coordinator:</strong> ${c.facultyCoordinator}${c.facultyPhone ? ` (${c.facultyPhone})` : ''}<br/><strong>Student Coordinator(s):</strong> ${c.studentCoordinatorList?.length ? c.studentCoordinatorList.map((sc) => (sc.phone ? `${sc.name} (${sc.phone})` : sc.name)).join(' • ') : c.studentCoordinators}</p>
         <p style="margin:6px 0;font-size:12px;color:#0f172a;">${c.aim}</p>
         <p style="margin:6px 0 2px;font-size:11px;font-weight:700;color:#334155;">KEY RULES:</p>
         <ul style="margin:0;padding-left:18px;font-size:11px;color:#334155;">${c.rules.map((r) => `<li>${r}</li>`).join('')}</ul>

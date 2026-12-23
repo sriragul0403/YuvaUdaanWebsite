@@ -119,7 +119,7 @@ export function RuleBookSection({
               key={p.step}
               className="min-w-[115px] shrink-0 rounded-2xl border border-white/10 bg-[#121215]/55 px-3 py-2.5 text-center lg:min-w-0"
             >
-              <div className="mx-auto flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-white to-zinc-300 font-display text-[11px] font-extrabold text-white">
+              <div className="mx-auto flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-white to-zinc-300 font-display text-[11px] font-extrabold text-black">
                 {p.step}
               </div>
               <div className="mt-1.5 font-display text-xs font-bold text-white">{p.title}</div>
@@ -188,7 +188,7 @@ export function RuleBookSection({
                   onClick={() => setTab(item.id)}
                   className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition ${
                     active
-                      ? 'bg-gradient-to-r from-white to-zinc-300 text-white'
+                      ? 'bg-gradient-to-r from-white to-zinc-300 text-black'
                       : 'border border-white/10 bg-white/4 text-[#F4F4F5] hover:text-white'
                   }`}
                 >

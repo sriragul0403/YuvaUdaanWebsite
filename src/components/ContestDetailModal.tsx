@@ -15,6 +15,7 @@ import {
   GitBranch,
   AlertCircle,
   UserCheck,
+  Phone,
 } from 'lucide-react';
 import { Contest } from '../types';
 import { DynamicIcon } from './ContestIcon';
@@ -74,122 +75,158 @@ export function ContestDetailModal({ contest, onClose }: Props) {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: '100%', opacity: 0.6 }}
             transition={{ type: 'spring', stiffness: 280, damping: 32 }}
-            className="relative z-10 flex h-full w-full max-w-2xl flex-col overflow-hidden border-l border-[#FFFFFF]/30 bg-[#121215]/95 shadow-[-20px_0_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
+            className="relative z-10 flex h-dvh w-full max-w-2xl flex-col overflow-hidden border-l border-[#FFFFFF]/30 bg-[#121215]/95 shadow-[-20px_0_60px_rgba(0,0,0,0.85)] backdrop-blur-2xl"
           >
-            {/* Header */}
-            <div className="relative border-b border-[#FFFFFF]/20 px-4 py-4 sm:px-8 sm:py-5">
+            {/* Compact Pinned Header */}
+            <div className="relative shrink-0 border-b border-[#FFFFFF]/20 px-4 py-3 sm:px-8 sm:py-4">
               <div
                 className="pointer-events-none absolute -top-20 -right-12 h-48 w-48 rounded-full blur-3xl opacity-35"
                 style={{ backgroundColor: contest.accentColor }}
               />
-              <div className="relative flex items-start justify-between gap-4">
-                <div className="flex items-start gap-4">
+              <div className="relative flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-start gap-3 sm:gap-4">
                   <div
-                    className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-[#121215]/90 shadow-lg"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-[#121215]/90 shadow-lg sm:h-13 sm:w-13"
                     style={{ boxShadow: `0 0 28px ${contest.accentColor}40` }}
                   >
-                    <DynamicIcon name={contest.icon} className="h-6 w-6" style={{ color: contest.accentColor }} />
+                    <DynamicIcon name={contest.icon} className="h-5 w-5 sm:h-6 sm:w-6" style={{ color: contest.accentColor }} />
                   </div>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full border border-[#FFFFFF]/35 bg-[#FFFFFF]/12 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#F4F4F5] uppercase">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                      <span className="rounded-full border border-[#FFFFFF]/35 bg-[#FFFFFF]/12 px-2 py-0.5 text-[9.5px] font-bold tracking-wider text-[#F4F4F5] uppercase sm:px-2.5 sm:text-[10px]">
                         Contest {contest.number} • {contest.code}
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase ${
+                        className={`rounded-full px-2 py-0.5 text-[9.5px] font-bold tracking-wider uppercase sm:px-2.5 sm:text-[10px] ${
                           contest.type === 'primary'
                             ? 'border border-sky-400/35 bg-sky-400/12 text-sky-300'
                             : 'border border-emerald-400/35 bg-emerald-400/12 text-emerald-300'
                         }`}
                       >
-                        {contest.type === 'primary' ? 'Primary Contest' : 'Add-On Friendly'}
+                        {contest.type === 'primary' ? 'Primary' : 'Add-On'}
                       </span>
                       {contest.crossBranchRequired && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#71717A]/40 bg-[#71717A]/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-[#F4F4F5] uppercase">
-                          <GitBranch className="h-3 w-3" /> ≥2 Branches
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#71717A]/40 bg-[#71717A]/15 px-2 py-0.5 text-[9.5px] font-bold tracking-wider text-[#F4F4F5] uppercase sm:px-2.5 sm:text-[10px]">
+                          <GitBranch className="h-2.5 w-2.5 sm:h-3 sm:w-3" /> ≥2 Branches
                         </span>
                       )}
                     </div>
-                    <h2 className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+                    <h2 className="mt-1.5 font-display text-lg font-extrabold leading-tight text-white sm:mt-2 sm:text-2xl">
                       {contest.title}
                     </h2>
-                    <p className="mt-1 text-sm text-[#F4F4F5]">{contest.tagline}</p>
+                    <p className="mt-0.5 text-xs text-[#F4F4F5]/85 sm:mt-1 sm:text-sm">{contest.tagline}</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={onClose}
-                  className="relative z-20 flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white transition hover:bg-white hover:text-black"
+                  className="relative z-20 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white transition hover:bg-white hover:text-black sm:h-10 sm:w-10"
                   aria-label="Close contest details"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4 sm:h-5 sm:w-5" />
                 </button>
-              </div>
-
-              {/* Quick Meta Chips */}
-              <div className="relative mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-                <div className="rounded-xl border border-white/8 bg-white/4 px-3 py-2">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#F4F4F5]/75 uppercase">
-                    <Users className="h-3 w-3 text-[#FFFFFF]" /> Team Size
-                  </div>
-                  <div className="mt-0.5 text-sm font-bold text-white">
-                    {contest.minTeamSize === contest.maxTeamSize
-                      ? `${contest.minTeamSize} Members`
-                      : `${contest.minTeamSize}–${contest.maxTeamSize} Members`}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-white/8 bg-white/4 px-3 py-2">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#F4F4F5]/75 uppercase">
-                    <CalendarCheck className="h-3 w-3 text-[#FFFFFF]" /> Submit By
-                  </div>
-                  <div className="mt-0.5 text-xs font-bold text-white leading-tight">{contest.submissionDeadline}</div>
-                </div>
-                <div className="col-span-2 rounded-xl border border-white/8 bg-white/4 px-3 py-2">
-                  <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#F4F4F5]/75 uppercase">
-                    <Clock className="h-3 w-3 text-[#F4F4F5]" /> Timing on 8 Jan
-                  </div>
-                  <div className="mt-0.5 text-xs font-semibold text-white sm:text-sm">{contest.timing}</div>
-                </div>
-              </div>
-
-              {/* Venue & Live Slot Status */}
-              <div className="relative mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FFFFFF]/20 bg-[#FFFFFF]/6 px-3.5 py-2 text-xs text-[#F4F4F5]">
-                <span className="inline-flex items-center gap-1.5">
-                  <MapPin className="h-3.5 w-3.5 text-[#FFFFFF]" />
-                  <strong className="text-white">Venue:</strong> {contest.venue}
-                </span>
-                {contest.slotCap ? (
-                  <span className={`font-bold ${isFull ? 'text-rose-300' : 'text-emerald-300'}`}>
-                    {isFull ? 'SLOTS FULL (60/60)' : `${slotsLeft} / ${contest.slotCap} Slots Left`}
-                  </span>
-                ) : (
-                  <span className="font-semibold text-emerald-300">
-                    {registeredCount} {registeredCount === 1 ? 'team' : 'teams'} registered
-                  </span>
-                )}
-              </div>
-
-              {/* Faculty & Student Coordinators */}
-              <div className="relative mt-2 space-y-1.5 rounded-xl border border-white/10 bg-white/4 px-3.5 py-2.5 text-xs text-zinc-200">
-                <div className="flex items-start gap-2">
-                  <UserCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white" />
-                  <span>
-                    <strong className="text-white">Faculty Coordinator:</strong>{' '}
-                    {contest.facultyCoordinator}
-                  </span>
-                </div>
-                <div className="flex items-start gap-2 border-t border-white/8 pt-1.5">
-                  <Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-300" />
-                  <span>
-                    <strong className="text-white">Student Coordinator(s):</strong>{' '}
-                    {contest.studentCoordinators}
-                  </span>
-                </div>
               </div>
             </div>
 
             {/* Scrollable Body */}
-            <div className="flex-1 space-y-6 overflow-y-auto px-4 py-5 sm:px-8 sm:py-6">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-4 sm:space-y-6 sm:px-8 sm:py-5">
+              {/* Quick Meta + Venue + Coordinators (scrolls cleanly with content) */}
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  <div className="rounded-xl border border-white/8 bg-white/4 px-3 py-2">
+                    <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#F4F4F5]/75 uppercase">
+                      <Users className="h-3 w-3 text-[#FFFFFF]" /> Team Size
+                    </div>
+                    <div className="mt-0.5 text-sm font-bold text-white">
+                      {contest.minTeamSize === contest.maxTeamSize
+                        ? `${contest.minTeamSize} Members`
+                        : `${contest.minTeamSize}–${contest.maxTeamSize} Members`}
+                    </div>
+                  </div>
+                  <div className="rounded-xl border border-white/8 bg-white/4 px-3 py-2">
+                    <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#F4F4F5]/75 uppercase">
+                      <CalendarCheck className="h-3 w-3 text-[#FFFFFF]" /> Submit By
+                    </div>
+                    <div className="mt-0.5 text-xs font-bold leading-tight text-white">{contest.submissionDeadline}</div>
+                  </div>
+                  <div className="col-span-2 rounded-xl border border-white/8 bg-white/4 px-3 py-2">
+                    <div className="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider text-[#F4F4F5]/75 uppercase">
+                      <Clock className="h-3 w-3 text-[#F4F4F5]" /> Timing on 8 Jan
+                    </div>
+                    <div className="mt-0.5 text-xs font-semibold text-white sm:text-sm">{contest.timing}</div>
+                  </div>
+                </div>
+
+                {/* Venue & Live Slot Status */}
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#FFFFFF]/20 bg-[#FFFFFF]/6 px-3.5 py-2 text-xs text-[#F4F4F5]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 shrink-0 text-[#FFFFFF]" />
+                    <span>
+                      <strong className="text-white">Venue:</strong> {contest.venue}
+                    </span>
+                  </span>
+                  {contest.slotCap ? (
+                    <span className={`font-bold ${isFull ? 'text-rose-300' : 'text-emerald-300'}`}>
+                      {isFull ? 'SLOTS FULL (60/60)' : `${slotsLeft} / ${contest.slotCap} Slots Left`}
+                    </span>
+                  ) : (
+                    <span className="font-semibold text-emerald-300">
+                      {registeredCount} {registeredCount === 1 ? 'team' : 'teams'} registered
+                    </span>
+                  )}
+                </div>
+
+                {/* Faculty & Student Coordinators */}
+                <div className="space-y-2 rounded-xl border border-white/10 bg-white/4 px-3.5 py-2.5 text-xs text-zinc-200">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-start gap-2">
+                      <UserCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white" />
+                      <span>
+                        <strong className="text-white">Faculty Coordinator:</strong>{' '}
+                        {contest.facultyCoordinator}
+                      </span>
+                    </div>
+                    {contest.facultyPhone && (
+                      <a
+                        href={`tel:${contest.facultyPhone.replace(/\s+/g, '')}`}
+                        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/20 bg-white/8 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-white hover:text-black"
+                      >
+                        <Phone className="h-3 w-3" />
+                        {contest.facultyPhone}
+                      </a>
+                    )}
+                  </div>
+                  <div className="flex items-start gap-2 border-t border-white/8 pt-2">
+                    <Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-300" />
+                    <div className="flex flex-1 flex-col gap-1.5">
+                      <strong className="text-white">Student Coordinator(s):</strong>
+                      {contest.studentCoordinatorList?.length ? (
+                        <div className="flex flex-wrap gap-2">
+                          {contest.studentCoordinatorList.map((sc) => (
+                            <div
+                              key={sc.name}
+                              className="inline-flex flex-wrap items-center gap-1.5 rounded-lg border border-white/12 bg-black/40 px-2.5 py-1 text-[11px]"
+                            >
+                              <span className="text-zinc-100">{sc.name}</span>
+                              {sc.phone && (
+                                <a
+                                  href={`tel:${sc.phone.replace(/\s+/g, '')}`}
+                                  className="inline-flex items-center gap-1 font-semibold text-white hover:underline"
+                                >
+                                  <Phone className="h-2.5 w-2.5" />
+                                  {sc.phone}
+                                </a>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-zinc-200">{contest.studentCoordinators}</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
               {/* Aim & What You Do */}
               <section>
                 <h3 className="font-display text-sm font-bold tracking-wider text-[#FFFFFF] uppercase">
@@ -392,20 +429,20 @@ export function ContestDetailModal({ contest, onClose }: Props) {
             </div>
 
             {/* Sticky Footer CTA */}
-            <div className="border-t border-[#FFFFFF]/20 bg-[#09090B]/95 px-4 py-3.5 backdrop-blur-xl sm:px-8 sm:py-4">
+            <div className="shrink-0 border-t border-[#FFFFFF]/20 bg-[#09090B]/95 px-4 py-3 backdrop-blur-xl sm:px-8 sm:py-4">
               <button
                 onClick={handleRegister}
                 disabled={isFull || !settings.registrationOpen}
-                className="btn-gold flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-base"
+                className="btn-gold flex w-full items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm sm:px-6 sm:py-3.5 sm:text-base"
               >
                 {!settings.registrationOpen
                   ? 'Registrations Closed'
                   : isFull
                   ? 'All 60 Slots Filled'
                   : `Register for Contest ${contest.number}`}
-                {!isFull && settings.registrationOpen && <ArrowRight className="h-5 w-5" />}
+                {!isFull && settings.registrationOpen && <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />}
               </button>
-              <p className="mt-2 text-center text-[11px] text-[#F4F4F5]/75">
+              <p className="mt-1.5 text-center text-[10.5px] text-[#F4F4F5]/75 sm:mt-2 sm:text-[11px]">
                 Clicking opens the 5-step form with {contest.shortTitle} auto-selected in Step 1.
               </p>
             </div>
