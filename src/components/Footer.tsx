@@ -150,7 +150,7 @@ export function Footer() {
       </div>
 
       {/* Footer Info Columns */}
-      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-10 px-4 sm:px-6 md:grid-cols-3">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 md:grid-cols-2 md:items-start">
         <div>
           <YuvaUdaanLogo size="lg" />
           <div className="mt-4 flex items-center gap-2.5">
@@ -169,28 +169,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div>
-          <h4 className="font-display text-sm font-bold tracking-wider text-[#FFFFFF] uppercase">
-            Faculty Coordinators (All 11 Contests)
-          </h4>
-          <ul className="mt-4 max-h-[260px] space-y-2 overflow-y-auto pr-1 text-xs">
-            {CONTESTS.map((c) => (
-              <li
-                key={c.number}
-                className="rounded-xl border border-white/10 bg-white/4 px-3 py-2"
-              >
-                <div className="text-[10px] font-bold tracking-wide text-zinc-400 uppercase">
-                  #{c.number} • {c.shortTitle}
-                </div>
-                <div className="mt-0.5 font-medium text-zinc-100">
-                  {c.facultyCoordinator}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="flex flex-col justify-between gap-6">
+        <div className="flex flex-col justify-between gap-6 md:ml-auto md:w-full md:max-w-sm">
           <div>
             <h4 className="font-display text-sm font-bold tracking-wider text-[#FFFFFF] uppercase">
               Quick Access
@@ -216,7 +195,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="mx-auto mt-12 max-w-7xl border-t border-white/8 px-4 pt-6 text-center text-xs text-zinc-500 sm:flex sm:items-center sm:justify-between sm:px-6">
+      <div className="mx-auto mt-12 max-w-6xl border-t border-white/8 px-4 pt-6 text-center text-xs text-zinc-500 sm:flex sm:items-center sm:justify-between sm:px-6">
         <span>© 2027 SRM TRP Engineering College • SDG Cell &amp; NCC Unit</span>
         <span className="mt-1 block sm:mt-0">Yuva Udaan 2027 • Dream • Innovate • Lead</span>
       </div>
