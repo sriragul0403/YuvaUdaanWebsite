@@ -1,0 +1,33 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null && request.auth.uid in [
+        '65JLc2G3f1MJ4u7zbLYFOYTV5RI2' // ragul@gmail.com
+      ];
+    }
+
+    // Public event settings (read by everyone, writable only by authorized admins)
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Registrations collection:
+    // - Anyone (students with no login) can create a new registration
+    // - Public read enables live slot counters (TH-01..TH-10 caps & Fashion 60 cap)
+    // - Only authorized SDG Cell / NCC admins can update or delete records
+    match /registrations/{regId} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasAll([
+        'teamId',
+        'primaryContest',
+        'contestCode',
+        'teamName',
+        'leader',
+        'status'
+      ]);
+      allow update, delete: if isAdmin();
+    }
+  }
+}
