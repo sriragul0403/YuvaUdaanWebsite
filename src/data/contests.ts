@@ -120,6 +120,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 Jan 2027 (Problem Card: 31 Dec)',
     submissionRequired: 'Proof Folder (5 Jan) • Signed Problem Card (31 Dec)',
     facultyCoordinator: 'Dr. T. Thangaselvi, ASP, ECE',
+    studentCoordinators: 'Manoj S – ECE • Magdalene – ECE',
     budgetLimit: 'Prototype up to ₹5,000 (₹0 ideas welcome)',
     aim: 'During the winter vacation, find a real problem in a real community (excluding Thathamangalam) and propose a solution, with proof that you were there.',
     whatYouDo: [
@@ -171,6 +172,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: 'None (register your stall)',
     submissionRequired: 'Nothing (register your stall by 28 Dec)',
     facultyCoordinator: 'Mr. N. Periyasamy, AP, Mech',
+    studentCoordinators: 'Rohith – Mechanical • Stephen Raj – Mechanical',
     aim: 'Sell your own creations and learn how to run a small business. Turn your skill into a mini-brand: a name, a tagline, a price card, and a 30-second pitch.',
     whatYouDo: [
       'Register with your stall name, product type, and price range.',
@@ -219,6 +221,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 January 2027',
     submissionRequired: '1-page abstract (by 5 Jan)',
     facultyCoordinator: 'Dr. Blesswin, AP, English',
+    studentCoordinators: 'Natramil – AI & ML • Srihari Sarveshwar – AI & ML',
     aim: 'Turn an idea into a low-cost product or startup and pitch it to investors.',
     whatYouDo: [
       'Register and choose a problem ID from FM-1 to FM-5.',
@@ -272,6 +275,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 January 2027',
     submissionRequired: '6-slide deck and 1-page data sheet (by 5 Jan)',
     facultyCoordinator: 'Dr. V. Ashok Kumar, AP, EEE',
+    studentCoordinators: 'Karthigai Selvan Pon – EEE • Vishnuram B K – EEE',
     aim: 'Measure the energy, water or waste of one campus place and show how to use less.',
     whatYouDo: [
       'Register and pick your campus place (admin block, library, hostel, canteen, lab block, water tank or sewage plant).',
@@ -326,6 +330,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 Jan 2027 (DS-6 idea: 2 Jan)',
     submissionRequired: 'Simulation files and 2-page note (by 5 Jan)',
     facultyCoordinator: 'Mrs. Shakila Banu, AP, CSE',
+    studentCoordinators: 'Ajantha Yazhini – CSE • Adheep S – CSE',
     aim: 'Show how a defence or space idea works in a simulation on a laptop. No hardware needed.',
     whatYouDo: [
       'Register and choose a problem ID from DS-1 to DS-6 (for DS-6, send a one-paragraph idea by 2 Jan).',
@@ -383,6 +388,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 January 2027',
     submissionRequired: '1-page empathy note with 5 quotes (by 5 Jan)',
     facultyCoordinator: 'Dr. K. Bansura Banu, AP, Physics',
+    studentCoordinators: 'Sumedha – CSE (3rd Year) • Swetha – CSE (3rd Year)',
     budgetLimit: 'Own materials up to ₹200',
     aim: 'Design a product or service for a real person using the steps Empathise, Define, Ideate, Prototype, Test.',
     whatYouDo: [
@@ -441,6 +447,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: 'None (on-the-spot build)',
     submissionRequired: 'Nothing (build on the spot)',
     facultyCoordinator: 'Dr. Martin Raja, AP, Tamil',
+    studentCoordinators: 'Ganesh S – Civil • Josh Ashufa – Civil',
     budgetLimit: 'New items up to ₹100–200',
     aim: 'Turn waste into something useful, beautiful or clever in 90 minutes.',
     whatYouDo: [
@@ -489,6 +496,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 January 2027',
     submissionRequired: '1-page abstract (by 5 Jan) • Code/link before 2:00 PM on 8 Jan',
     facultyCoordinator: 'Dr. R. Bharanidharan, AP, EEE',
+    studentCoordinators: 'Rubigha – IT • Charulekha – IT',
     aim: 'Build useful technology, in local languages and often offline, for people who need it. No-code and low-code tools are allowed.',
     whatYouDo: [
       'Register and choose a problem ID (AI-1 to AI-6).',
@@ -544,6 +552,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 January 2027',
     submissionRequired: 'Outfit photo, 1-page Material Declaration & music track (by 5 Jan)',
     facultyCoordinator: 'Mrs. K. Chinthamani & Mr. Ragunath',
+    studentCoordinators: 'Mohana Priya – AI & DS • Jishnu – AI & DS',
     aim: 'Show that fashion does not need new resources. Wear an outfit made from reused, recycled or upcycled materials and explain its SDG message. Theme: Reuse the Past, Redesign the Future (SDG 12, 13, 14, 15).',
     whatYouDo: [
       'Register and choose a theme (first 60 entries accepted).',
@@ -599,6 +608,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 Jan 2027 (Reels/Short Film)',
     submissionRequired: 'Reel and short film upload (by 5 Jan) • Sansad motions on 7 Jan',
     facultyCoordinator: 'Mrs. K. Chinthamani & Mr. Ragunath',
+    studentCoordinators: 'Aljebin – AI & DS • Ariharan – AI & DS',
     aim: 'Find the speakers, performers, artists and filmmakers of the campus across 7 dynamic items.',
     whatYouDo: [
       'Register for your item (Photography wall is walk-in).',
@@ -641,6 +651,7 @@ export const CONTESTS: Contest[] = [
     submissionDeadline: '5 January 2027',
     submissionRequired: '2-page Solution Proposal (by 5 Jan)',
     facultyCoordinator: 'Dr. A. Joseph Sagaya Kennedy, ASP, Physics',
+    studentCoordinators: '3rd Year CSE Students',
     budgetLimit: 'Prototype up to ₹5,000',
     aim: 'The college has already collected the problems of Thathamangalam village (56 field surveys, pop. 2,500). Propose the best practical solution to one of TH-01 to TH-10. Top 3 solutions are recommended for adoption in the village!',
     whatYouDo: [

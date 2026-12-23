@@ -38,6 +38,7 @@ export interface Contest {
   submissionDeadline: string;
   submissionRequired: string;
   facultyCoordinator: string;
+  studentCoordinators: string;
   budgetLimit?: string;
   aim: string;
   whatYouDo: string[];

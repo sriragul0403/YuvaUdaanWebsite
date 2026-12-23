@@ -1421,6 +1421,9 @@ export function RegisterPage() {
                 <div>
                   <strong>Faculty Coordinator:</strong> {selectedContest.facultyCoordinator}
                 </div>
+                <div>
+                  <strong>Student Coordinator(s):</strong> {selectedContest.studentCoordinators}
+                </div>
               </div>
 
               {/* Mandatory Declaration */}

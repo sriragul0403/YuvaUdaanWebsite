@@ -169,13 +169,22 @@ export function ContestDetailModal({ contest, onClose }: Props) {
                 )}
               </div>
 
-              {/* Faculty Coordinator */}
-              <div className="relative mt-2 flex items-center gap-2 rounded-xl border border-white/10 bg-white/4 px-3.5 py-2 text-xs text-zinc-200">
-                <UserCheck className="h-3.5 w-3.5 shrink-0 text-white" />
-                <span>
-                  <strong className="text-white">Faculty Coordinator:</strong>{' '}
-                  {contest.facultyCoordinator}
-                </span>
+              {/* Faculty & Student Coordinators */}
+              <div className="relative mt-2 space-y-1.5 rounded-xl border border-white/10 bg-white/4 px-3.5 py-2.5 text-xs text-zinc-200">
+                <div className="flex items-start gap-2">
+                  <UserCheck className="mt-0.5 h-3.5 w-3.5 shrink-0 text-white" />
+                  <span>
+                    <strong className="text-white">Faculty Coordinator:</strong>{' '}
+                    {contest.facultyCoordinator}
+                  </span>
+                </div>
+                <div className="flex items-start gap-2 border-t border-white/8 pt-1.5">
+                  <Users className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-300" />
+                  <span>
+                    <strong className="text-white">Student Coordinator(s):</strong>{' '}
+                    {contest.studentCoordinators}
+                  </span>
+                </div>
               </div>
             </div>
 
