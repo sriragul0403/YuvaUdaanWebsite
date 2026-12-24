@@ -25,7 +25,7 @@ import { EVENT_CONFIG, getContestByNumber } from '../data/contests';
 
 const LOCAL_REG_KEY = 'yuva_udaan_2027_registrations';
 const LOCAL_SETTINGS_KEY = 'yuva_udaan_2027_settings';
-const LOCAL_AUTH_KEY = 'yuva_udaan_2027_demo_admin';
+const LOCAL_AUTH_KEY = 'yuva_udaan_2027_organiser_session';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   registrationOpen: true,
@@ -370,22 +370,106 @@ export async function updateSettings(partial: Partial<AppSettings>): Promise<voi
 }
 
 export function subscribeAuth(callback: (user: AuthUserLite | null) => void): () => void {
-  if (isFirebaseConfigured && auth) {
+  authListeners.add(callback);
+
+  const raw = sessionStorage.getItem(LOCAL_AUTH_KEY);
+  if (raw) {
+    try {
+      callback(JSON.parse(raw));
+    } catch {
+      sessionStorage.removeItem(LOCAL_AUTH_KEY);
+      callback(null);
+    }
+  } else if (isFirebaseConfigured && auth) {
     return onAuthStateChanged(auth, (fbUser: User | null) => {
       if (fbUser) {
-        callback({ uid: fbUser.uid, email: fbUser.email || 'admin', isDemo: false });
+        callback({ uid: fbUser.uid, email: fbUser.email || 'organiser', isDemo: false });
       } else {
-        callback(null);
+        const sessionRaw = sessionStorage.getItem(LOCAL_AUTH_KEY);
+        callback(sessionRaw ? JSON.parse(sessionRaw) : null);
       }
     });
+  } else {
+    callback(null);
   }
 
-  authListeners.add(callback);
-  const raw = sessionStorage.getItem(LOCAL_AUTH_KEY);
-  callback(raw ? JSON.parse(raw) : null);
   return () => {
     authListeners.delete(callback);
   };
+}
+
+const ORGANISER_LOCK_KEY = 'yuva_udaan_2027_organiser_lock';
+const MAX_PIN_ATTEMPTS = 5;
+const LOCKOUT_MS = 15 * 60 * 1000;
+
+async function sha256Hex(input: string): Promise<string> {
+  const bytes = new TextEncoder().encode(input);
+  const hashBuf = await crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(hashBuf))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+function timingSafeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) {
+    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+export async function signInOrganiserWithPin(pin: string): Promise<AuthUserLite> {
+  const expectedSalt = String(import.meta.env.VITE_ORGANISER_PIN_SALT || '').trim();
+  const expectedHash = String(import.meta.env.VITE_ORGANISER_PIN_HASH || '').trim().toLowerCase();
+  if (!expectedSalt || !expectedHash) {
+    throw new Error('Organiser PIN is not configured yet.');
+  }
+
+  // Check rate-limit lockout
+  let lockState = { attempts: 0, lockedUntil: 0 };
+  try {
+    const raw = localStorage.getItem(ORGANISER_LOCK_KEY);
+    if (raw) lockState = { ...lockState, ...JSON.parse(raw) };
+  } catch {
+    // ignore storage errors
+  }
+
+  const now = Date.now();
+  if (lockState.lockedUntil > now) {
+    const minsLeft = Math.ceil((lockState.lockedUntil - now) / 60000);
+    throw new Error(`Too many wrong attempts. Try again in ${minsLeft} min.`);
+  }
+
+  const actualHash = await sha256Hex(`${expectedSalt}:${pin.trim()}`);
+  if (!timingSafeEqual(actualHash, expectedHash)) {
+    const nextAttempts = (lockState.lockedUntil && lockState.lockedUntil <= now ? 0 : lockState.attempts) + 1;
+    if (nextAttempts >= MAX_PIN_ATTEMPTS) {
+      localStorage.setItem(
+        ORGANISER_LOCK_KEY,
+        JSON.stringify({ attempts: 0, lockedUntil: now + LOCKOUT_MS })
+      );
+      throw new Error('Too many wrong attempts. Locked for 15 minutes.');
+    }
+    localStorage.setItem(
+      ORGANISER_LOCK_KEY,
+      JSON.stringify({ attempts: nextAttempts, lockedUntil: 0 })
+    );
+    const remaining = MAX_PIN_ATTEMPTS - nextAttempts;
+    throw new Error(`Incorrect PIN. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`);
+  }
+
+  // Clear lockout on success
+  localStorage.removeItem(ORGANISER_LOCK_KEY);
+
+  const user: AuthUserLite = {
+    uid: 'organiser-pin',
+    email: 'Organiser',
+    isDemo: !isFirebaseConfigured,
+  };
+  sessionStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(user));
+  authListeners.forEach((cb) => cb(user));
+  return user;
 }
 
 export async function signInAdmin(email: string, password: string): Promise<AuthUserLite> {
@@ -405,11 +489,14 @@ export async function signInAdmin(email: string, password: string): Promise<Auth
 }
 
 export async function signOutAdmin(): Promise<void> {
-  if (isFirebaseConfigured && auth) {
-    await firebaseSignOut(auth);
-    return;
-  }
   sessionStorage.removeItem(LOCAL_AUTH_KEY);
+  if (isFirebaseConfigured && auth) {
+    try {
+      await firebaseSignOut(auth);
+    } catch {
+      // ignore if signed in via PIN session only
+    }
+  }
   authListeners.forEach((cb) => cb(null));
 }
 

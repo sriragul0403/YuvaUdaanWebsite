@@ -22,9 +22,9 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/register" element={<RegisterPage />} />
-            <Route path="/admin" element={<AdminLoginPage />} />
+            <Route path="/organiser" element={<AdminLoginPage />} />
             <Route
-              path="/admin/dashboard"
+              path="/organiser/dashboard"
               element={
                 <ProtectedRoute>
                   <AdminDashboardPage />

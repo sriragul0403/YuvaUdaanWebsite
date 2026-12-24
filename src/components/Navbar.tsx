@@ -51,7 +51,7 @@ export function Navbar() {
             {settings.announcementBanner}
           </span>
         </div>
-      ) : !isLiveFirebase && location.pathname.startsWith('/admin') ? (
+      ) : !isLiveFirebase && location.pathname.startsWith('/organiser') ? (
         <div className="border-b border-blue-200 bg-blue-50/95 px-4 py-1 text-center text-[11px] text-blue-900 backdrop-blur-md">
           Preview Mode (Local Storage) — Add Firebase keys to <code>.env</code> to go live with Firestore &amp; Auth
         </div>

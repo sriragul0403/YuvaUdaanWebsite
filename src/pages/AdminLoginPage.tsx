@@ -1,21 +1,29 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Lock, Mail, ArrowRight, ArrowLeft, AlertTriangle } from 'lucide-react';
-import { signInAdmin } from '../services/dataService';
+import {
+  ShieldCheck,
+  KeyRound,
+  ArrowRight,
+  ArrowLeft,
+  AlertTriangle,
+  Eye,
+  EyeOff,
+} from 'lucide-react';
+import { signInOrganiserWithPin } from '../services/dataService';
 import { useApp } from '../context/AppContext';
 
 export function AdminLoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
+  const [pin, setPin] = useState('');
+  const [showPin, setShowPin] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const { user, isLiveFirebase, showToast } = useApp();
+  const { user, showToast } = useApp();
 
   useEffect(() => {
     if (user) {
-      navigate('/admin/dashboard', { replace: true });
+      navigate('/organiser/dashboard', { replace: true });
     }
   }, [user, navigate]);
 
@@ -24,11 +32,11 @@ export function AdminLoginPage() {
     setLoading(true);
     setError('');
     try {
-      await signInAdmin(email, password);
-      showToast('Signed in to Yuva Udaan Admin Dashboard', 'success');
-      navigate('/admin/dashboard', { replace: true });
+      await signInOrganiserWithPin(pin);
+      showToast('Signed in to Organiser Dashboard', 'success');
+      navigate('/organiser/dashboard', { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed.');
+      setError(err instanceof Error ? err.message : 'Invalid PIN.');
     } finally {
       setLoading(false);
     }
@@ -54,42 +62,38 @@ export function AdminLoginPage() {
             <ShieldCheck className="h-7 w-7" />
           </div>
           <h1 className="mt-4 font-display text-2xl font-extrabold text-[#0F172A]">
-            Organizer Admin Portal
+            Organiser Portal
           </h1>
           <p className="mt-1 text-xs text-slate-500">
-            Restricted to authorized SDG Cell &amp; NCC coordinators •{' '}
-            {isLiveFirebase ? 'Firebase Authentication' : 'Local Preview Mode'}
+            Enter your organiser PIN to access registrations &amp; controls.
           </p>
         </div>
 
         <form onSubmit={handleLogin} className="mt-6 space-y-4">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">Admin Email</label>
+            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              Organiser PIN
+            </label>
             <div className="relative">
-              <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <KeyRound className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
-                type="email"
+                type={showPin ? 'text' : 'password'}
+                inputMode="numeric"
+                autoComplete="one-time-code"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@srmtrp.edu"
-                className="glass-input w-full rounded-xl py-3 pr-4 pl-10 text-sm"
+                value={pin}
+                onChange={(e) => setPin(e.target.value)}
+                placeholder="Enter PIN"
+                className="glass-input w-full rounded-xl py-3 pr-11 pl-10 text-center text-lg font-bold tracking-[0.28em] tabular-nums"
               />
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">Password</label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="glass-input w-full rounded-xl py-3 pr-4 pl-10 text-sm"
-              />
+              <button
+                type="button"
+                onClick={() => setShowPin((v) => !v)}
+                className="absolute top-1/2 right-3 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:text-slate-700"
+                aria-label={showPin ? 'Hide PIN' : 'Show PIN'}
+              >
+                {showPin ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
 
@@ -102,23 +106,13 @@ export function AdminLoginPage() {
 
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || !pin.trim()}
             className="btn-gold flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm"
           >
-            {loading ? 'Signing in...' : 'Sign In to Dashboard'}
+            {loading ? 'Checking PIN...' : 'Unlock Organiser Dashboard'}
             <ArrowRight className="h-4 w-4" />
           </button>
         </form>
-
-        {!isLiveFirebase && (
-          <div className="mt-5 rounded-2xl border border-blue-200 bg-blue-50 p-3.5 text-[11px] leading-relaxed text-blue-900">
-            <strong>Preview Credentials:</strong>{' '}
-            <code className="font-semibold">admin@srmtrp.edu</code> /{' '}
-            <code className="font-semibold">Yuva2027!</code>
-            <br />
-            Once you add Firebase keys to <code>.env</code>, this portal switches strictly to Firebase Auth.
-          </div>
-        )}
       </motion.div>
     </main>
   );

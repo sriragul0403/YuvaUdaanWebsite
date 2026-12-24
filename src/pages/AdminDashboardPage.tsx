@@ -271,7 +271,7 @@ export function AdminDashboardPage() {
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full border border-[#1F3FB0]/50 bg-[#1F3FB0]/10 px-3 py-0.5 text-[10px] font-bold tracking-widest text-[#141414] uppercase">
-              Admin Dashboard • {isLiveFirebase ? 'Firebase Live' : 'Local Preview'}
+              Organiser Dashboard • {isLiveFirebase ? 'Firebase Live' : 'Local Preview'}
             </span>
             <span className="text-xs text-[#6D6A63]">Signed in as {user?.email}</span>
           </div>
