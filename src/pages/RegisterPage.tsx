@@ -275,19 +275,76 @@ export function RegisterPage() {
     }
   };
 
+// Exact Official Rule Book time-clash checker (Primary vs Add-On)
+function getScheduleClash(
+  primaryNum: number | null,
+  addOnNum: number | null,
+  subEvent?: string
+): { hasClash: boolean; reason: string } {
+  if (!primaryNum || !addOnNum) return { hasClash: false, reason: '' };
+  const primary = getContestByNumber(primaryNum);
+  const pName = primary ? `Contest ${primary.number} (${primary.shortTitle})` : `Contest ${primaryNum}`;
+  const pWindow = primaryNum === 8 ? '11:00 AM–2:00 PM' : '11:00 AM–1:00 PM';
+
+  if (addOnNum === 7) {
+    return {
+      hasClash: true,
+      reason: `Time clash: Waste-to-Wonder builds on the spot from 11:00 AM–12:30 PM (judging 12:30–1:00 PM), which overlaps ${pName} (${pWindow}).`,
+    };
+  }
+
+  if (addOnNum === 2) {
+    return {
+      hasClash: true,
+      reason: `Time clash: Yuva Bazaar stalls run from 11:00 AM–4:00 PM, which overlaps ${pName} (${pWindow} & Finals 2:00–3:30 PM).`,
+    };
+  }
+
+  if (addOnNum === 10 && subEvent) {
+    const morningClash = [
+      'Yuva Sansad (teams of 10)',
+      'Vivekananda Voice (3-minute speech)',
+      'Painting and Live Sketching (60 minutes)',
+    ];
+    if (morningClash.includes(subEvent)) {
+      return {
+        hasClash: true,
+        reason: `Time clash: "${subEvent}" runs 11:00 AM–1:00 PM, which overlaps ${pName} (${pWindow}). Pick a clash-free item (60-Second Reel, 3-minute Short Film, or Photography Wall).`,
+      };
+    }
+    if (subEvent === 'Nukkad Natak (8 minutes, up to 10 students)') {
+      return {
+        hasClash: true,
+        reason: `Time clash: "Nukkad Natak" runs 2:00–3:30 PM, which overlaps ${pName} Finals (2:00–3:30 PM). Pick a clash-free item (60-Second Reel, 3-minute Short Film, or Photography Wall).`,
+      };
+    }
+  }
+
+  return { hasClash: false, reason: '' };
+}
+
   // Step Validations
+  const selectedAddOn = addOnContests.length === 1 ? addOnContests[0] : null;
+  const step1Clash = useMemo(
+    () => getScheduleClash(primaryContest, selectedAddOn),
+    [primaryContest, selectedAddOn]
+  );
+  const step2Clash = useMemo(
+    () => getScheduleClash(primaryContest, selectedAddOn, specificData.subEvent),
+    [primaryContest, selectedAddOn, specificData.subEvent]
+  );
+
   const step1Valid = useMemo(() => {
     if (!primaryContest) return false;
     const c = getContestByNumber(primaryContest);
     if (!c) return false;
     if (c.slotCap && getContestTeamCount(c.number) >= c.slotCap) return false;
-    // Only 1 optional add-on contest allowed
-    if (addOnContests.length > 1) return false;
-    // Mutual exclusion safeguard (Contest 1 & 11 can never coexist)
-    if (primaryContest === 1 && addOnContests.includes(11)) return false;
-    if (primaryContest === 11 && addOnContests.includes(1)) return false;
+    // Mandatory: must choose exactly 1 add-on contest
+    if (addOnContests.length !== 1) return false;
+    // Block proceeding when the chosen main + add-on contest timings clash
+    if (step1Clash.hasClash) return false;
     return true;
-  }, [primaryContest, addOnContests, getContestTeamCount]);
+  }, [primaryContest, addOnContests, getContestTeamCount, step1Clash.hasClash]);
 
   const step2Validation = useMemo(() => {
     if (!selectedContest) return { ok: false, msg: 'Select a primary contest first.' };
@@ -346,8 +403,12 @@ export function RegisterPage() {
       return { ok: false, msg: 'Select a sub-event for Yuva Sansad & Kala Utsav.' };
     }
 
+    if (step2Clash.hasClash) {
+      return { ok: false, msg: step2Clash.reason };
+    }
+
     return { ok: true, msg: '' };
-  }, [selectedContest, specificData, problemStatementId, addOnContests, communityTakenCount, getProblemStatementCount]);
+  }, [selectedContest, specificData, problemStatementId, addOnContests, communityTakenCount, getProblemStatementCount, step2Clash]);
 
   const step3Validation = useMemo(() => {
     if (!selectedContest) return { ok: false, msg: 'Select a contest.' };
@@ -477,11 +538,11 @@ export function RegisterPage() {
     return (
       <main className="relative z-10 mx-auto flex min-h-screen max-w-2xl items-center justify-center px-4 pt-28 pb-16">
         <div className="glass-card-strong w-full rounded-3xl p-8 text-center">
-          <Lock className="mx-auto h-12 w-12 text-[#F4F4F5]" />
-          <h1 className="mt-4 font-display text-3xl font-extrabold text-white">
+          <Lock className="mx-auto h-12 w-12 text-[#141414]" />
+          <h1 className="mt-4 font-display text-3xl font-extrabold text-[#141414]">
             Registrations Are Closed
           </h1>
-          <p className="mt-2 text-sm text-[#F4F4F5]">
+          <p className="mt-2 text-sm text-[#141414]">
             The online registration portal for Yuva Udaan 2027 is currently paused by the organizers.
             For spot-entry queries, contact the SDG Cell &amp; NCC helpdesk.
           </p>
@@ -499,14 +560,14 @@ export function RegisterPage() {
       <div className="mb-8 flex flex-col items-center text-center">
         <Link
           to="/"
-          className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#F4F4F5]/80 transition hover:text-[#FFFFFF]"
+          className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold text-[#6D6A63] transition hover:text-[#1F3FB0]"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Event Home
         </Link>
-        <h1 className="font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+        <h1 className="font-display text-3xl font-extrabold tracking-tight text-[#141414] sm:text-4xl">
           Team Registration <span className="text-gold-gradient">• Free (₹0)</span>
         </h1>
-        <p className="mt-1.5 text-sm text-[#F4F4F5]">
+        <p className="mt-1.5 text-sm text-[#141414]">
           No student login needed. Finish all steps to unlock your QR Digital Talent Passport.
         </p>
       </div>
@@ -514,11 +575,11 @@ export function RegisterPage() {
       {/* Glowing 5-Step Progress Bar */}
       <div className="glass-card mb-8 rounded-3xl p-4 sm:p-5">
         <div className="relative flex items-center justify-between">
-          <div className="pointer-events-none absolute top-5 right-6 left-6 h-[3px] rounded-full bg-white/10" />
+          <div className="pointer-events-none absolute top-5 right-6 left-6 h-[3px] rounded-full bg-[#1F3FB0]/8" />
           <motion.div
             animate={{ width: `${((step - 1) / (STEPS.length - 1)) * 100}%` }}
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            className="pointer-events-none absolute top-5 left-6 h-[3px] max-w-[calc(100%-3rem)] rounded-full bg-gradient-to-r from-white to-zinc-300 shadow-[0_0_14px_rgba(255,255,255,0.8)]"
+            className="pointer-events-none absolute top-5 left-6 h-[3px] max-w-[calc(100%-3rem)] rounded-full bg-[#1F3FB0] "
           />
 
           {STEPS.map((s) => {
@@ -530,17 +591,17 @@ export function RegisterPage() {
                 <div
                   className={`flex h-10 w-10 items-center justify-center rounded-full border-2 transition-all duration-300 ${
                     done
-                      ? 'border-emerald-400 bg-emerald-500 text-white shadow-[0_0_18px_rgba(52,211,153,0.5)]'
+                      ? 'border-[#1F3FB0] bg-[#1F3FB0] text-[#0F172A] shadow-sm'
                       : active
-                      ? 'border-[#FFFFFF] bg-gradient-to-br from-white to-zinc-300 text-black shadow-[0_0_24px_rgba(255,255,255,0.65)] scale-110'
-                      : 'border-white/15 bg-[#121215] text-[#F4F4F5]/75'
+                      ? 'border-[#1F3FB0] bg-[#1F3FB0] text-[#0F172A] shadow-md scale-110'
+                      : 'border-[#141414]/20 bg-[#EDEBE6] text-[#6D6A63]'
                   }`}
                 >
                   {done ? <Check className="h-5 w-5" /> : <Icon className="h-4 w-4" />}
                 </div>
                 <span
                   className={`mt-2 hidden text-[11px] font-semibold sm:block ${
-                    active ? 'text-[#F4F4F5]' : done ? 'text-emerald-300' : 'text-[#F4F4F5]/75'
+                    active ? 'text-[#141414]' : done ? 'text-[#1F3FB0]' : 'text-[#6D6A63]'
                   }`}
                 >
                   {s.title}
@@ -549,7 +610,7 @@ export function RegisterPage() {
             );
           })}
         </div>
-        <div className="mt-2 text-center text-xs font-semibold text-[#F4F4F5] sm:hidden">
+        <div className="mt-2 text-center text-xs font-semibold text-[#141414] sm:hidden">
           Step {step} of 5 — {STEPS[step - 1].title}
         </div>
       </div>
@@ -569,10 +630,10 @@ export function RegisterPage() {
           {step === 1 && (
             <div className="space-y-8">
               <div>
-                <h2 className="font-display text-2xl font-extrabold text-white">
-                  1. Pick Your Primary Contest <span className="text-[#F4F4F5]">*</span>
+                <h2 className="font-display text-2xl font-extrabold text-[#141414]">
+                  1. Pick Your Primary Contest <span className="text-[#141414]">*</span>
                 </h2>
-                <p className="mt-1 text-sm text-[#F4F4F5]">
+                <p className="mt-1 text-sm text-[#141414]">
                   Choose exactly <strong>one</strong> primary team contest. Contest 1 and Contest 11
                   cannot be combined.
                 </p>
@@ -595,25 +656,25 @@ export function RegisterPage() {
                         }}
                         className={`group relative flex flex-col rounded-2xl border p-4 text-left transition-all ${
                           isFull
-                            ? 'cursor-not-allowed border-rose-400/30 bg-rose-950/20 opacity-60'
+                            ? 'cursor-not-allowed border-[#B83A26]/50 bg-[#FAF4F2] opacity-60'
                             : selected
-                            ? 'border-[#FFFFFF] bg-gradient-to-br from-[#FFFFFF]/16 to-[#71717A]/10 shadow-[0_0_24px_rgba(255,255,255,0.22)]'
-                            : 'border-white/10 bg-[#121215]/55 hover:border-[#FFFFFF]/45'
+                            ? 'border-[#1F3FB0] bg-[#1F3FB0]/8 shadow-md'
+                            : 'border-[#141414]/15 bg-[#EDEBE6]/80 hover:border-[#1F3FB0]'
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-3">
                             <div
-                              className="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 bg-[#09090B]"
+                              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#141414]/15 bg-[#EDEBE6]"
                               style={{ color: c.accentColor }}
                             >
                               <DynamicIcon name={c.icon} className="h-5 w-5" />
                             </div>
                             <div>
-                              <div className="text-[10px] font-bold tracking-wider text-[#F4F4F5]/80 uppercase">
+                              <div className="text-[10px] font-bold tracking-wider text-[#6D6A63] uppercase">
                                 Contest {c.number} • {c.code}
                               </div>
-                              <div className="font-display text-base font-bold text-white">
+                              <div className="font-display text-base font-bold text-[#141414]">
                                 {c.title}
                               </div>
                             </div>
@@ -621,21 +682,21 @@ export function RegisterPage() {
 
                           <div
                             className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                              selected ? 'border-[#FFFFFF] bg-[#FFFFFF]' : 'border-slate-500'
+                              selected ? 'border-[#1F3FB0] bg-[#1F3FB0]' : 'border-slate-300'
                             }`}
                           >
-                            {selected && <div className="h-2 w-2 rounded-full bg-[#09090B]" />}
+                            {selected && <div className="h-2 w-2 rounded-full bg-[#EDEBE6]" />}
                           </div>
                         </div>
 
-                        <p className="mt-2.5 text-xs text-[#F4F4F5]">{c.tagline}</p>
+                        <p className="mt-2.5 text-xs text-[#141414]">{c.tagline}</p>
 
                         <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] font-semibold">
-                          <span className="rounded-md bg-white/6 px-2 py-0.5 text-[#F4F4F5]">
+                          <span className="rounded-md bg-[#EDEBE6] px-2 py-0.5 text-[#141414]">
                             {c.minTeamSize}–{c.maxTeamSize} Members
                           </span>
                           {c.crossBranchRequired && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-[#71717A]/18 px-2 py-0.5 text-[#F4F4F5]">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-[#141414]/10 px-2 py-0.5 text-[#141414]">
                               <GitBranch className="h-3 w-3" /> ≥2 Branches
                             </span>
                           )}
@@ -643,14 +704,14 @@ export function RegisterPage() {
                             <span
                               className={`ml-auto rounded-full px-2.5 py-0.5 font-bold ${
                                 isFull
-                                  ? 'bg-rose-500/20 text-rose-300'
-                                  : 'bg-[#FFFFFF]/18 text-[#F4F4F5]'
+                                  ? 'bg-[#FAF4F2] text-[#B83A26]'
+                                  : 'bg-[#1F3FB0]/12 text-[#141414]'
                               }`}
                             >
                               {isFull ? 'FULL (60/60)' : `${slotsLeft} / ${c.slotCap} Slots Left`}
                             </span>
                           ) : (
-                            <span className="ml-auto text-[#F4F4F5]/75">{regCount} teams in</span>
+                            <span className="ml-auto text-[#6D6A63]">{regCount} teams in</span>
                           )}
                         </div>
                       </button>
@@ -659,21 +720,22 @@ export function RegisterPage() {
                 </div>
               </div>
 
-              {/* Add-On Contests (Optional — Single Select, Max 1) */}
-              <div className="border-t border-white/10 pt-6">
-                <h3 className="font-display text-lg font-bold text-white">
-                  Add-On Contest{' '}
-                  <span className="text-xs font-normal text-[#F4F4F5]/75">
-                    (Optional — Pick any 1 max)
+              {/* Add-On Contests (Mandatory — Must Pick 1 Without Time Clash) */}
+              <div className="border-t border-[#141414]/15 pt-6">
+                <h3 className="font-display text-lg font-bold text-[#141414]">
+                  2. Pick Your Add-On Contest <span className="text-[#B83A26]">*</span>{' '}
+                  <span className="text-xs font-normal text-[#6D6A63]">
+                    (Mandatory — Pick 1, no time clash)
                   </span>
                 </h3>
-                <p className="mt-1 text-xs text-emerald-200/90">
-                  “You can join any <strong>ONE</strong> add-on contest along with your main contest if timings do not clash. Tap again to unselect.”
+                <p className="mt-1 text-xs text-[#1F3FB0]">
+                  You <strong>must</strong> pick one add-on contest whose timing does <strong>not</strong> clash with your main contest.
                 </p>
 
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
                   {ADDON_CONTESTS.map((c) => {
                     const checked = addOnContests.includes(c.number);
+                    const clash = getScheduleClash(primaryContest, c.number);
                     return (
                       <button
                         key={c.number}
@@ -681,33 +743,78 @@ export function RegisterPage() {
                         onClick={() => toggleAddOn(c.number)}
                         aria-pressed={checked}
                         className={`flex flex-col rounded-2xl border p-4 text-left transition ${
-                          checked
-                            ? 'border-emerald-400 bg-emerald-500/12 shadow-[0_0_20px_rgba(52,211,153,0.18)]'
-                            : 'border-white/10 bg-[#121215]/50 hover:border-emerald-400/40'
+                          checked && clash.hasClash
+                            ? 'border-[#B83A26] bg-[#FAF4F2] shadow-sm'
+                            : checked
+                            ? 'border-[#1F3FB0] bg-[#1F3FB0]/8 shadow-sm'
+                            : clash.hasClash
+                            ? 'border-[#B83A26]/35 bg-[#FAF4F2]/60 hover:border-[#B83A26]'
+                            : 'border-[#141414]/15 bg-[#EDEBE6]/80 hover:border-[#1F3FB0]/60'
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-bold tracking-wider text-emerald-300 uppercase">
+                          <span
+                            className={`text-[10px] font-bold tracking-wider uppercase ${
+                              clash.hasClash ? 'text-[#B83A26]' : 'text-[#1F3FB0]'
+                            }`}
+                          >
                             Contest {c.number}
                           </span>
                           <div
                             className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
-                              checked
-                                ? 'border-emerald-400 bg-emerald-400'
-                                : 'border-slate-500'
+                              checked && clash.hasClash
+                                ? 'border-[#B83A26] bg-[#B83A26]'
+                                : checked
+                                ? 'border-[#1F3FB0] bg-[#1F3FB0]'
+                                : 'border-slate-300'
                             }`}
                           >
-                            {checked && <div className="h-2 w-2 rounded-full bg-[#09090B]" />}
+                            {checked && <div className="h-2 w-2 rounded-full bg-[#EDEBE6]" />}
                           </div>
                         </div>
-                        <div className="mt-2 font-display text-sm font-bold text-white">
+                        <div className="mt-2 font-display text-sm font-bold text-[#141414]">
                           {c.title}
                         </div>
-                        <div className="mt-1 text-[11px] text-[#F4F4F5]/75">{c.timing}</div>
+                        <div className="mt-1 text-[11px] text-[#6D6A63]">{c.timing}</div>
+                        {primaryContest && (
+                          <div
+                            className={`mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              clash.hasClash
+                                ? 'bg-[#B83A26]/12 text-[#B83A26]'
+                                : 'bg-emerald-100 text-emerald-800'
+                            }`}
+                          >
+                            {clash.hasClash ? (
+                              <>
+                                <AlertTriangle className="h-3 w-3" /> Time Clash
+                              </>
+                            ) : (
+                              <>
+                                <Check className="h-3 w-3" /> Clash-free options available
+                              </>
+                            )}
+                          </div>
+                        )}
                       </button>
                     );
                   })}
                 </div>
+
+                {step1Clash.hasClash && (
+                  <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#B83A26] bg-[#FAF4F2] px-4 py-3 text-xs font-semibold text-[#B83A26]">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                    <span>
+                      {step1Clash.reason} <strong>You cannot proceed with a time clash</strong> — please choose a non-clashing add-on contest (Contest 10 with Reel, Short Film, or Photography Wall).
+                    </span>
+                  </div>
+                )}
+
+                {primaryContest && addOnContests.length === 0 && (
+                  <div className="mt-4 flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
+                    <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
+                    Please select 1 add-on contest to continue.
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -716,13 +823,13 @@ export function RegisterPage() {
           {step === 2 && selectedContest && (
             <div className="space-y-6">
               <div>
-                <div className="text-xs font-bold tracking-widest text-[#FFFFFF] uppercase">
+                <div className="text-xs font-bold tracking-widest text-[#1F3FB0] uppercase">
                   Contest {selectedContest.number} • {selectedContest.code}
                 </div>
-                <h2 className="mt-1 font-display text-2xl font-extrabold text-white">
+                <h2 className="mt-1 font-display text-2xl font-extrabold text-[#141414]">
                   2. Contest-Specific Details
                 </h2>
-                <p className="mt-1 text-sm text-[#F4F4F5]">
+                <p className="mt-1 text-sm text-[#141414]">
                   Fill in the dynamic fields tailored to <strong>{selectedContest.title}</strong>
                   {addOnContests.length > 0 && ' and your selected add-on(s)'}.
                 </p>
@@ -730,9 +837,9 @@ export function RegisterPage() {
 
               {/* Contest 1: Community Connect */}
               {selectedContest.number === 1 && (
-                <div className="grid grid-cols-1 gap-4 rounded-2xl border border-sky-400/25 bg-sky-950/15 p-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#1F3FB0]/30 bg-[#EDEBE6] p-5 sm:grid-cols-2">
                   <div className="sm:col-span-2">
-                    <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                       Community Name (Excluding Thathamangalam) *
                     </label>
                     <input
@@ -745,7 +852,7 @@ export function RegisterPage() {
                     {specificData.communityName?.trim() && (
                       <div
                         className={`mt-1.5 text-xs font-medium ${
-                          communityTakenCount >= 3 ? 'text-rose-300' : 'text-emerald-300'
+                          communityTakenCount >= 3 ? 'text-[#B83A26]' : 'text-[#1F3FB0]'
                         }`}
                       >
                         {communityTakenCount >= 3
@@ -755,7 +862,7 @@ export function RegisterPage() {
                     )}
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                       Community Type *
                     </label>
                     <select
@@ -770,7 +877,7 @@ export function RegisterPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                       Community Contact Person Name *
                     </label>
                     <input
@@ -782,8 +889,8 @@ export function RegisterPage() {
                     />
                   </div>
                   <div className="sm:col-span-2">
-                    <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
-                      Contact Person Phone * <span className="font-normal text-[#F4F4F5]/75">(10 digits only)</span>
+                    <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
+                      Contact Person Phone * <span className="font-normal text-[#6D6A63]">(10 digits only)</span>
                     </label>
                     <input
                       type="tel"
@@ -793,11 +900,11 @@ export function RegisterPage() {
                       onChange={(e) => updateSpecific('contactPersonPhone', onlyDigits(e.target.value, 10))}
                       placeholder="10-digit mobile number"
                       className={`glass-input w-full rounded-xl px-4 py-3 text-sm tabular-nums ${
-                        contactPhoneError ? 'border-rose-400/70 focus:border-rose-400' : ''
+                        contactPhoneError ? 'border-rose-400 focus:border-rose-400' : ''
                       }`}
                     />
                     {contactPhoneError && (
-                      <p className="mt-1 text-xs font-medium text-rose-300">{contactPhoneError}</p>
+                      <p className="mt-1 text-xs font-medium text-[#B83A26]">{contactPhoneError}</p>
                     )}
                   </div>
                 </div>
@@ -805,9 +912,9 @@ export function RegisterPage() {
 
               {/* Problem Statements Dropdown (Contests 3, 4, 5, 6, 8, 11) */}
               {selectedContest.problemStatements && (
-                <div className="space-y-4 rounded-2xl border border-[#FFFFFF]/25 bg-[#121215]/50 p-5">
+                <div className="space-y-4 rounded-2xl border border-[#141414]/25 bg-[#EDEBE6]/80 p-5">
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                       Problem Statement ID ({selectedContest.problemPrefix}) *
                     </label>
                     <select
@@ -832,7 +939,7 @@ export function RegisterPage() {
                       })}
                     </select>
                     {selectedContest.number === 11 && (
-                      <p className="mt-1.5 text-xs text-[#F4F4F5]/80">
+                      <p className="mt-1.5 text-xs text-[#6D6A63]">
                         Statements marked FULL (4/4) are automatically disabled in real time.
                       </p>
                     )}
@@ -845,19 +952,19 @@ export function RegisterPage() {
                     );
                     if (!chosen) return null;
                     return (
-                      <div className="rounded-xl border border-[#FFFFFF]/25 bg-[#09090B]/75 p-3.5 text-xs">
-                        <div className="flex flex-wrap items-center gap-2 font-bold text-[#FFFFFF]">
+                      <div className="rounded-xl border border-[#141414]/25 bg-[#EDEBE6] p-3.5 text-xs">
+                        <div className="flex flex-wrap items-center gap-2 font-bold text-[#1F3FB0]">
                           <span>{chosen.id} • {chosen.domain}</span>
                           {chosen.sdg && (
-                            <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-300">
+                            <span className="rounded bg-[#1F3FB0]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#1F3FB0]">
                               {chosen.sdg}
                             </span>
                           )}
                         </div>
-                        <div className="mt-0.5 font-semibold text-white">{chosen.title}</div>
-                        <div className="mt-1 text-[#F4F4F5]">{chosen.description}</div>
+                        <div className="mt-0.5 font-semibold text-[#141414]">{chosen.title}</div>
+                        <div className="mt-1 text-[#141414]">{chosen.description}</div>
                         {chosen.surveyData && (
-                          <div className="mt-1.5 text-[11px] text-[#F4F4F5]/85">
+                          <div className="mt-1.5 text-[11px] text-[#6D6A63]">
                             <strong>Survey:</strong> {chosen.surveyData}
                           </div>
                         )}
@@ -868,7 +975,7 @@ export function RegisterPage() {
                   {/* Contest 4: preferred campus place */}
                   {selectedContest.number === 4 && (
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                      <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                         Campus Place to Audit (Estate Office permission required) *
                       </label>
                       <select
@@ -887,7 +994,7 @@ export function RegisterPage() {
                   {/* Contest 5: DS-6 short idea note */}
                   {selectedContest.number === 5 && problemStatementId === 'DS-6' && (
                     <div>
-                      <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                      <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                         DS-6 Open Track Idea Note (Finalized version due 2 Jan 2027) *
                       </label>
                       <textarea
@@ -904,11 +1011,11 @@ export function RegisterPage() {
 
               {/* Contest 9: Sustainable Fashion Theme */}
               {selectedContest.number === 9 && (
-                <div className="rounded-2xl border border-white/25 bg-zinc-900/15 p-5">
-                  <label className="mb-1 block text-xs font-semibold text-zinc-200">
+                <div className="rounded-2xl border border-[#141414]/35 bg-[#EDEBE6] p-5">
+                  <label className="mb-1 block text-xs font-semibold text-[#141414]">
                     Choose Your Sustainable Runway Theme *
                   </label>
-                  <p className="mb-3 text-[11px] text-zinc-100/75">
+                  <p className="mb-3 text-[11px] text-[#141414]/75">
                     Theme: <strong>Reuse the Past, Redesign the Future</strong> (SDG 12, 13, 14, 15) • ≥80% reused/recycled • Submit photo, Material Declaration &amp; music by 5 Jan.
                   </p>
                   <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -921,8 +1028,8 @@ export function RegisterPage() {
                           onClick={() => updateSpecific('fashionTheme', theme)}
                           className={`rounded-xl border px-4 py-3 text-left text-sm font-semibold transition ${
                             active
-                              ? 'border-[#FFFFFF] bg-[#FFFFFF]/18 text-[#F4F4F5]'
-                              : 'border-white/10 bg-[#121215]/60 text-[#F4F4F5] hover:border-white/45'
+                              ? 'border-[#1F3FB0] bg-[#1F3FB0]/12 text-[#141414]'
+                              : 'border-[#141414]/15 bg-[#EDEBE6] text-[#141414] hover:border-[#1F3FB0]'
                           }`}
                         >
                           {theme}
@@ -935,17 +1042,17 @@ export function RegisterPage() {
 
               {/* Add-On 2: Yuva Bazaar */}
               {addOnContests.includes(2) && (
-                <div className="grid grid-cols-1 gap-4 rounded-2xl border border-white/25 bg-[#121215]/15 p-5 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#141414]/35 bg-[#EDEBE6] p-5 sm:grid-cols-2">
                   <div className="sm:col-span-2">
-                    <div className="font-display text-sm font-bold text-[#FFFFFF]">
+                    <div className="font-display text-sm font-bold text-[#1F3FB0]">
                       Add-On: Yuva Bazaar Stall Details
                     </div>
-                    <p className="mt-0.5 text-[11px] text-[#F4F4F5]/80">
+                    <p className="mt-0.5 text-[11px] text-[#6D6A63]">
                       Original handmade creations only (no resale). <strong>Strictly NO food items.</strong> Bring price card, UPI QR, tablecloth &amp; change.
                     </p>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                       Stall Name *
                     </label>
                     <input
@@ -957,7 +1064,7 @@ export function RegisterPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                       Product Category *
                     </label>
                     <select
@@ -972,7 +1079,7 @@ export function RegisterPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                       Price Range *
                     </label>
                     <select
@@ -987,12 +1094,12 @@ export function RegisterPage() {
                     </select>
                   </div>
                   <div className="flex items-end">
-                    <label className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[#FFFFFF]/25 bg-[#09090B]/60 px-4 py-3 text-xs font-medium text-[#F4F4F5]">
+                    <label className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl border border-[#141414]/25 bg-[#EDEBE6] px-4 py-3 text-xs font-medium text-[#141414]">
                       <input
                         type="checkbox"
                         checked={Boolean(specificData.lyricsCornerSlot)}
                         onChange={(e) => updateSpecific('lyricsCornerSlot', e.target.checked)}
-                        className="h-4 w-4 accent-white"
+                        className="h-4 w-4 accent-[#1F3FB0]"
                       />
                       Request optional 5-min Lyrics Corner slot
                     </label>
@@ -1002,12 +1109,12 @@ export function RegisterPage() {
 
               {/* Add-On 7: Waste-to-Wonder category + note */}
               {addOnContests.includes(7) && (
-                <div className="grid grid-cols-1 gap-4 rounded-2xl border border-emerald-400/25 bg-emerald-950/15 p-5 sm:grid-cols-2">
-                  <div className="sm:col-span-2 font-display text-sm font-bold text-emerald-300">
+                <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#1F3FB0]/35 bg-[#EDEBE6] p-5 sm:grid-cols-2">
+                  <div className="sm:col-span-2 font-display text-sm font-bold text-[#1F3FB0]">
                     Add-On: Waste-to-Wonder Details
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                       Category *
                     </label>
                     <select
@@ -1022,7 +1129,7 @@ export function RegisterPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                    <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                       Waste Material Note (Optional)
                     </label>
                     <input
@@ -1033,7 +1140,7 @@ export function RegisterPage() {
                       className="glass-input w-full rounded-xl px-4 py-3 text-sm"
                     />
                   </div>
-                  <p className="sm:col-span-2 text-[11px] text-emerald-200/80">
+                  <p className="sm:col-span-2 text-[11px] text-[#6D6A63]">
                     ≥80% clean dry waste • Hand tools only • New items up to ₹100–200 • Build on the spot (11:00 AM–12:30 PM, Chemistry Lab, 4th Floor).
                   </p>
                 </div>
@@ -1041,23 +1148,37 @@ export function RegisterPage() {
 
               {/* Add-On 10: Yuva Sansad & Kala Utsav */}
               {addOnContests.includes(10) && (
-                <div className="rounded-2xl border border-white/20 bg-[#121215]/50 p-5">
-                  <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                <div className="rounded-2xl border border-[#141414]/25 bg-[#EDEBE6]/80 p-5">
+                  <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                     Add-On: Yuva Sansad &amp; Kala Utsav Sub-Event *
                   </label>
                   <select
                     value={specificData.subEvent || ''}
                     onChange={(e) => updateSpecific('subEvent', e.target.value)}
-                    className="glass-input w-full rounded-xl px-4 py-3 text-sm"
+                    className={`glass-input w-full rounded-xl px-4 py-3 text-sm ${
+                      step2Clash.hasClash ? 'border-[#B83A26]' : ''
+                    }`}
                   >
                     <option value="">Select item...</option>
-                    {KALA_SUB_EVENTS.map((ev) => (
-                      <option key={ev} value={ev}>{ev}</option>
-                    ))}
+                    {KALA_SUB_EVENTS.map((ev) => {
+                      const evClash = getScheduleClash(primaryContest, 10, ev);
+                      return (
+                        <option key={ev} value={ev}>
+                          {ev} {evClash.hasClash ? '— [TIME CLASH]' : '— [No Clash]'}
+                        </option>
+                      );
+                    })}
                   </select>
-                  <p className="mt-2 text-[11px] text-[#F4F4F5]/80">
-                    Reels &amp; Short Films upload due 5 Jan • Sansad motions given 7 Jan (max 2 teams of 10 per department) • Photography Wall is walk-in.
-                  </p>
+                  {step2Clash.hasClash ? (
+                    <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#B83A26] bg-[#FAF4F2] px-3.5 py-2.5 text-xs font-semibold text-[#B83A26]">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span>{step2Clash.reason}</span>
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-[11px] text-[#6D6A63]">
+                      Clash-free options: <strong>60-Second Reel</strong>, <strong>3-minute Short Film</strong> (upload due 5 Jan), and <strong>Photography Wall</strong> (walk-in).
+                    </p>
+                  )}
                 </div>
               )}
             </div>
@@ -1068,25 +1189,25 @@ export function RegisterPage() {
             <div className="space-y-6">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-2xl font-extrabold text-white">
+                  <h2 className="font-display text-2xl font-extrabold text-[#141414]">
                     3. Team Leader &amp; Members
                   </h2>
-                  <p className="mt-1 text-sm text-[#F4F4F5]">
+                  <p className="mt-1 text-sm text-[#141414]">
                     {selectedContest.title} requires{' '}
-                    <strong className="text-[#FFFFFF]">
+                    <strong className="text-[#1F3FB0]">
                       {selectedContest.minTeamSize}–{selectedContest.maxTeamSize} members
                     </strong>{' '}
                     (including leader).
                   </p>
                 </div>
-                <div className="rounded-xl border border-[#FFFFFF]/30 bg-[#FFFFFF]/10 px-3.5 py-2 text-xs font-bold text-[#F4F4F5]">
+                <div className="rounded-xl border border-[#1F3FB0]/45 bg-[#1F3FB0]/8 px-3.5 py-2 text-xs font-bold text-[#141414]">
                   Branches: {uniqueBranches.length} {selectedContest.crossBranchRequired ? '/ ≥2 required' : 'unique'}
                 </div>
               </div>
 
               {/* Team Name */}
               <div>
-                <label className="mb-1.5 block text-xs font-semibold text-[#F4F4F5]">
+                <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                   Team Name *
                 </label>
                 <input
@@ -1099,13 +1220,13 @@ export function RegisterPage() {
               </div>
 
               {/* Leader Details */}
-              <div className="rounded-2xl border border-[#FFFFFF]/25 bg-[#121215]/55 p-5">
-                <h3 className="mb-4 font-display text-sm font-bold tracking-wider text-[#FFFFFF] uppercase">
+              <div className="rounded-2xl border border-[#141414]/25 bg-[#EDEBE6]/80 p-5">
+                <h3 className="mb-4 font-display text-sm font-bold tracking-wider text-[#1F3FB0] uppercase">
                   Team Leader (Member 1)
                 </h3>
                 <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                   <div>
-                    <label className="mb-1 block text-xs text-[#F4F4F5]">Full Name *</label>
+                    <label className="mb-1 block text-xs text-[#141414]">Full Name *</label>
                     <input
                       type="text"
                       value={leader.fullName}
@@ -1115,8 +1236,8 @@ export function RegisterPage() {
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#F4F4F5]">
-                      Register Number * <span className="text-[#F4F4F5]/75">(12 digits only)</span>
+                    <label className="mb-1 block text-xs text-[#141414]">
+                      Register Number * <span className="text-[#6D6A63]">(12 digits only)</span>
                     </label>
                     <input
                       type="text"
@@ -1128,15 +1249,15 @@ export function RegisterPage() {
                       }
                       placeholder="e.g., 814724104147"
                       className={`glass-input w-full rounded-xl px-3.5 py-2.5 text-sm tabular-nums ${
-                        leaderRegError ? 'border-rose-400/70 focus:border-rose-400' : ''
+                        leaderRegError ? 'border-rose-400 focus:border-rose-400' : ''
                       }`}
                     />
                     {leaderRegError && (
-                      <p className="mt-1 text-[11px] font-medium text-rose-300">{leaderRegError}</p>
+                      <p className="mt-1 text-[11px] font-medium text-[#B83A26]">{leaderRegError}</p>
                     )}
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#F4F4F5]">Department / Branch *</label>
+                    <label className="mb-1 block text-xs text-[#141414]">Department / Branch *</label>
                     <select
                       value={leader.department}
                       onChange={(e) => setLeader((p) => ({ ...p, department: e.target.value }))}
@@ -1149,7 +1270,7 @@ export function RegisterPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#F4F4F5]">Year *</label>
+                    <label className="mb-1 block text-xs text-[#141414]">Year *</label>
                     <select
                       value={leader.year}
                       onChange={(e) => setLeader((p) => ({ ...p, year: e.target.value }))}
@@ -1162,23 +1283,23 @@ export function RegisterPage() {
                     </select>
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#F4F4F5]">Email ID *</label>
+                    <label className="mb-1 block text-xs text-[#141414]">Email ID *</label>
                     <input
                       type="email"
                       value={leader.email}
                       onChange={(e) => setLeader((p) => ({ ...p, email: e.target.value }))}
                       placeholder="leader@srmtrp.edu.in"
                       className={`glass-input w-full rounded-xl px-3.5 py-2.5 text-sm ${
-                        leaderEmailError ? 'border-rose-400/70 focus:border-rose-400' : ''
+                        leaderEmailError ? 'border-rose-400 focus:border-rose-400' : ''
                       }`}
                     />
                     {leaderEmailError && (
-                      <p className="mt-1 text-[11px] font-medium text-rose-300">{leaderEmailError}</p>
+                      <p className="mt-1 text-[11px] font-medium text-[#B83A26]">{leaderEmailError}</p>
                     )}
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs text-[#F4F4F5]">
-                      WhatsApp / Phone * <span className="text-[#F4F4F5]/75">(10 digits only)</span>
+                    <label className="mb-1 block text-xs text-[#141414]">
+                      WhatsApp / Phone * <span className="text-[#6D6A63]">(10 digits only)</span>
                     </label>
                     <input
                       type="tel"
@@ -1190,11 +1311,11 @@ export function RegisterPage() {
                       }
                       placeholder="10-digit mobile number"
                       className={`glass-input w-full rounded-xl px-3.5 py-2.5 text-sm tabular-nums ${
-                        leaderPhoneError ? 'border-rose-400/70 focus:border-rose-400' : ''
+                        leaderPhoneError ? 'border-rose-400 focus:border-rose-400' : ''
                       }`}
                     />
                     {leaderPhoneError && (
-                      <p className="mt-1 text-[11px] font-medium text-rose-300">{leaderPhoneError}</p>
+                      <p className="mt-1 text-[11px] font-medium text-[#B83A26]">{leaderPhoneError}</p>
                     )}
                   </div>
                 </div>
@@ -1203,7 +1324,7 @@ export function RegisterPage() {
               {/* Additional Team Members */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-display text-sm font-bold tracking-wider text-[#F4F4F5] uppercase">
+                  <h3 className="font-display text-sm font-bold tracking-wider text-[#141414] uppercase">
                     Team Members ({1 + members.length} / {selectedContest.maxTeamSize})
                   </h3>
                   {1 + members.length < selectedContest.maxTeamSize && (
@@ -1212,7 +1333,7 @@ export function RegisterPage() {
                       onClick={addMember}
                       className="btn-glass inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs"
                     >
-                      <Plus className="h-4 w-4 text-[#FFFFFF]" /> Add Member
+                      <Plus className="h-4 w-4 text-[#1F3FB0]" /> Add Member
                     </button>
                   )}
                 </div>
@@ -1222,15 +1343,15 @@ export function RegisterPage() {
                   return (
                   <div
                     key={idx}
-                    className="rounded-2xl border border-white/10 bg-[#121215]/45 p-4"
+                    className="rounded-2xl border border-[#141414]/15 bg-[#EDEBE6]/70 p-4"
                   >
                     <div className="mb-3 flex items-center justify-between">
-                      <span className="text-xs font-bold text-[#F4F4F5]">Member {idx + 2}</span>
+                      <span className="text-xs font-bold text-[#141414]">Member {idx + 2}</span>
                       {1 + members.length > selectedContest.minTeamSize && (
                         <button
                           type="button"
                           onClick={() => removeMember(idx)}
-                          className="inline-flex items-center gap-1 text-xs text-rose-300 hover:text-rose-200"
+                          className="inline-flex items-center gap-1 text-xs text-[#B83A26] hover:text-[#7A1E12]"
                         >
                           <Trash2 className="h-3.5 w-3.5" /> Remove
                         </button>
@@ -1255,11 +1376,11 @@ export function RegisterPage() {
                           }
                           placeholder="12-digit Register No *"
                           className={`glass-input w-full rounded-xl px-3 py-2.5 text-sm tabular-nums ${
-                            mRegError ? 'border-rose-400/70 focus:border-rose-400' : ''
+                            mRegError ? 'border-rose-400 focus:border-rose-400' : ''
                           }`}
                         />
                         {mRegError && (
-                          <p className="mt-1 text-[11px] font-medium text-rose-300">{mRegError}</p>
+                          <p className="mt-1 text-[11px] font-medium text-[#B83A26]">{mRegError}</p>
                         )}
                       </div>
                       <select
@@ -1293,8 +1414,8 @@ export function RegisterPage() {
                 <div
                   className={`flex items-center gap-2.5 rounded-2xl border px-4 py-3 text-xs font-semibold ${
                     uniqueBranches.length >= 2
-                      ? 'border-emerald-400/40 bg-emerald-500/12 text-emerald-200'
-                      : 'border-[#71717A]/45 bg-[#71717A]/14 text-[#F4F4F5]'
+                      ? 'border-[#1F3FB0]/60 bg-[#1F3FB0]/8 text-[#1F3FB0]'
+                      : 'border-[#141414]/40 bg-[#141414]/8 text-[#141414]'
                   }`}
                 >
                   <GitBranch className="h-4 w-4 shrink-0" />
@@ -1310,81 +1431,81 @@ export function RegisterPage() {
           {step === 4 && selectedContest && (
             <div className="space-y-6">
               <div>
-                <h2 className="font-display text-2xl font-extrabold text-white">
+                <h2 className="font-display text-2xl font-extrabold text-[#141414]">
                   4. Review &amp; Confirm Registration
                 </h2>
-                <p className="mt-1 text-sm text-[#F4F4F5]">
+                <p className="mt-1 text-sm text-[#141414]">
                   Double-check every detail before locking your Team ID and QR Talent Passport.
                 </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-[#FFFFFF]/25 bg-[#121215]/55 p-5">
-                  <div className="text-[11px] font-bold tracking-wider text-[#FFFFFF] uppercase">
+                <div className="rounded-2xl border border-[#141414]/25 bg-[#EDEBE6]/80 p-5">
+                  <div className="text-[11px] font-bold tracking-wider text-[#1F3FB0] uppercase">
                     Contest Selection
                   </div>
-                  <div className="mt-1.5 font-display text-lg font-bold text-white">
+                  <div className="mt-1.5 font-display text-lg font-bold text-[#141414]">
                     #{selectedContest.number} • {selectedContest.title}
                   </div>
                   {problemStatementId && (
-                    <div className="mt-1 text-sm font-semibold text-[#F4F4F5]">
+                    <div className="mt-1 text-sm font-semibold text-[#141414]">
                       Problem ID: {problemStatementId}
                     </div>
                   )}
                   {specificData.fashionTheme && (
-                    <div className="mt-1 text-sm font-semibold text-zinc-200">
+                    <div className="mt-1 text-sm font-semibold text-[#141414]">
                       Theme: {specificData.fashionTheme}
                     </div>
                   )}
                   {specificData.communityName && (
-                    <div className="mt-1 text-xs text-[#F4F4F5]">
+                    <div className="mt-1 text-xs text-[#141414]">
                       Community: {specificData.communityName} ({specificData.communityType})
                     </div>
                   )}
                   {specificData.preferredCampusPlace && (
-                    <div className="mt-1 text-xs text-[#F4F4F5]">
+                    <div className="mt-1 text-xs text-[#141414]">
                       Campus Spot: {specificData.preferredCampusPlace}
                     </div>
                   )}
                   {addOnContests.length > 0 && (
-                    <div className="mt-2 border-t border-white/10 pt-2 text-xs text-emerald-300">
+                    <div className="mt-2 border-t border-[#141414]/15 pt-2 text-xs text-[#1F3FB0]">
                       Add-Ons:{' '}
                       {addOnContests.map((n) => getContestByNumber(n)?.shortTitle).join(', ')}
                     </div>
                   )}
                 </div>
 
-                <div className="rounded-2xl border border-white/10 bg-[#121215]/55 p-5">
-                  <div className="text-[11px] font-bold tracking-wider text-sky-300 uppercase">
+                <div className="rounded-2xl border border-[#141414]/15 bg-[#EDEBE6]/80 p-5">
+                  <div className="text-[11px] font-bold tracking-wider text-[#1F3FB0] uppercase">
                     Team &amp; Leader
                   </div>
-                  <div className="mt-1.5 font-display text-lg font-bold text-white">{teamName}</div>
-                  <div className="mt-1 text-sm text-[#F4F4F5]">
+                  <div className="mt-1.5 font-display text-lg font-bold text-[#141414]">{teamName}</div>
+                  <div className="mt-1 text-sm text-[#141414]">
                     {leader.fullName} ({leader.registerNumber})
                   </div>
-                  <div className="text-xs text-[#F4F4F5]">
+                  <div className="text-xs text-[#141414]">
                     {leader.department} • {leader.year}
                   </div>
-                  <div className="mt-1 text-xs text-[#F4F4F5]/75">
+                  <div className="mt-1 text-xs text-[#6D6A63]">
                     {leader.email} • {leader.phone}
                   </div>
                 </div>
               </div>
 
               {/* Members Table */}
-              <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#121215]/45">
-                <div className="border-b border-white/10 px-4 py-2.5 text-xs font-bold tracking-wider text-[#F4F4F5] uppercase">
+              <div className="overflow-hidden rounded-2xl border border-[#141414]/15 bg-[#EDEBE6]/70">
+                <div className="border-b border-[#141414]/15 px-4 py-2.5 text-xs font-bold tracking-wider text-[#141414] uppercase">
                   All Team Members ({1 + members.length}) • Branches: {uniqueBranches.join(', ')}
                 </div>
-                <div className="divide-y divide-white/8 text-sm">
+                <div className="divide-y divide-[#141414]/12 text-sm">
                   <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
-                    <span className="font-semibold text-white">
+                    <span className="font-semibold text-[#141414]">
                       1. {leader.fullName}{' '}
-                      <span className="ml-1 rounded bg-[#FFFFFF]/20 px-1.5 py-0.5 text-[10px] text-[#F4F4F5]">
+                      <span className="ml-1 rounded bg-[#1F3FB0]/14 px-1.5 py-0.5 text-[10px] text-[#141414]">
                         LEADER
                       </span>
                     </span>
-                    <span className="text-xs text-[#F4F4F5]">
+                    <span className="text-xs text-[#141414]">
                       {leader.registerNumber} • {leader.department} • {leader.year}
                     </span>
                   </div>
@@ -1393,10 +1514,10 @@ export function RegisterPage() {
                       key={idx}
                       className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5"
                     >
-                      <span className="text-zinc-100">
+                      <span className="text-[#141414]">
                         {idx + 2}. {m.fullName}
                       </span>
-                      <span className="text-xs text-[#F4F4F5]">
+                      <span className="text-xs text-[#141414]">
                         {m.registerNumber} • {m.department} • {m.year}
                       </span>
                     </div>
@@ -1405,7 +1526,7 @@ export function RegisterPage() {
               </div>
 
               {/* Reminders */}
-              <div className="space-y-1 rounded-2xl border border-[#FFFFFF]/25 bg-[#FFFFFF]/8 p-4 text-xs text-[#F4F4F5]">
+              <div className="space-y-1 rounded-2xl border border-[#141414]/25 bg-[#1F3FB0]/6 p-4 text-xs text-[#141414]">
                 <div>
                   <strong>Key Reminders:</strong>{' '}
                   <span>
@@ -1433,16 +1554,16 @@ export function RegisterPage() {
               </div>
 
               {/* Mandatory Declaration */}
-              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-white/15 bg-[#121215]/60 p-4 text-sm text-[#F4F4F5] transition hover:border-[#FFFFFF]/45">
+              <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-[#141414]/20 bg-[#EDEBE6] p-4 text-sm text-[#141414] transition hover:border-[#1F3FB0]">
                 <input
                   type="checkbox"
                   checked={agreed}
                   onChange={(e) => setAgreed(e.target.checked)}
-                  className="mt-0.5 h-5 w-5 shrink-0 accent-white"
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[#1F3FB0]"
                 />
                 <span>
                   I confirm that all team details are accurate and we agree to{' '}
-                  <strong className="text-[#F4F4F5]">Yuva Udaan 2027</strong> rules &amp; code of conduct.
+                  <strong className="text-[#141414]">Yuva Udaan 2027</strong> rules &amp; code of conduct.
                 </span>
               </label>
             </div>
@@ -1456,14 +1577,14 @@ export function RegisterPage() {
                   initial={{ scale: 0, rotate: -20 }}
                   animate={{ scale: 1, rotate: 0 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-                  className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-emerald-400 bg-emerald-500/20 shadow-[0_0_32px_rgba(52,211,153,0.45)]"
+                  className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#1F3FB0] bg-[#1F3FB0]/12 shadow-md"
                 >
-                  <CheckCircle2 className="h-9 w-9 text-emerald-400" />
+                  <CheckCircle2 className="h-9 w-9 text-[#1F3FB0]" />
                 </motion.div>
-                <h2 className="mt-4 font-display text-3xl font-extrabold text-white sm:text-4xl">
+                <h2 className="mt-4 font-display text-3xl font-extrabold text-[#141414] sm:text-4xl">
                   You’re In, <span className="text-gold-gradient">{completedReg.teamName}!</span>
                 </h2>
-                <p className="mt-1.5 text-sm text-[#F4F4F5]">
+                <p className="mt-1.5 text-sm text-[#141414]">
                   Save your Digital Talent Passport below and show the QR code at check-in on 8
                   January 2027 (9:00 AM).
                 </p>
@@ -1492,7 +1613,7 @@ export function RegisterPage() {
                     setMembers([]);
                     setAgreed(false);
                   }}
-                  className="text-xs font-semibold text-[#F4F4F5]/75 hover:text-[#FFFFFF]"
+                  className="text-xs font-semibold text-[#6D6A63] hover:text-[#1F3FB0]"
                 >
                   Register another team
                 </button>
@@ -1502,15 +1623,15 @@ export function RegisterPage() {
 
           {/* Error Banner */}
           {errorMsg && step < 5 && (
-            <div className="mt-6 flex items-center gap-2.5 rounded-2xl border border-rose-400/40 bg-rose-500/14 px-4 py-3 text-sm text-rose-200">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-rose-300" />
+            <div className="mt-6 flex items-center gap-2.5 rounded-2xl border border-[#B83A26]/70 bg-[#FAF4F2] px-4 py-3 text-sm text-[#7A1E12]">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-[#B83A26]" />
               {errorMsg}
             </div>
           )}
 
           {/* Wizard Navigation Buttons */}
           {step < 5 && (
-            <div className="mt-8 flex items-center justify-between gap-3 border-t border-white/10 pt-6">
+            <div className="mt-8 flex items-center justify-between gap-3 border-t border-[#141414]/15 pt-6">
               {step > 1 ? (
                 <button
                   type="button"
@@ -1522,7 +1643,7 @@ export function RegisterPage() {
               ) : (
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#F4F4F5]/75 hover:text-white"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#6D6A63] hover:text-[#1F3FB0]"
                 >
                   Cancel
                 </Link>

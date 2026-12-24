@@ -149,7 +149,7 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="absolute inset-0 bg-[#09090B]/80 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#141414]/45 backdrop-blur-sm"
           />
           <motion.form
             onSubmit={handleSubmit}
@@ -158,14 +158,14 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
             exit={{ opacity: 0, scale: 0.94, y: 20 }}
             className="glass-card-strong relative z-10 max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-6 sm:p-7"
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-4">
-              <h2 className="font-display text-xl font-extrabold text-white">
+            <div className="flex items-center justify-between border-b border-[#141414]/15 pb-4">
+              <h2 className="font-display text-xl font-extrabold text-[#141414]">
                 {mode === 'edit' ? `Edit Team • ${initialTeam?.teamId}` : '+ Add Spot Entry Team'}
               </h2>
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-[#F4F4F5]"
+                className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#141414]/15 bg-[#EDEBE6] text-[#141414]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -174,7 +174,7 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
             <div className="mt-5 space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-xs text-[#F4F4F5]">Primary Contest</label>
+                  <label className="mb-1 block text-xs text-[#141414]">Primary Contest</label>
                   <select
                     value={primaryContest}
                     onChange={(e) => {
@@ -192,7 +192,7 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs text-[#F4F4F5]">Status</label>
+                  <label className="mb-1 block text-xs text-[#141414]">Status</label>
                   <select
                     value={status}
                     onChange={(e) => setStatus(e.target.value as RegistrationStatus)}
@@ -205,7 +205,7 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
                 </div>
 
                 <div className="sm:col-span-2">
-                  <label className="mb-1 block text-xs text-[#F4F4F5]">Team Name *</label>
+                  <label className="mb-1 block text-xs text-[#141414]">Team Name *</label>
                   <input
                     value={teamName}
                     onChange={(e) => setTeamName(e.target.value)}
@@ -215,7 +215,7 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
 
                 {contest?.problemStatements && (
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs text-[#F4F4F5]">Problem Statement ID</label>
+                    <label className="mb-1 block text-xs text-[#141414]">Problem Statement ID</label>
                     <select
                       value={problemStatementId}
                       onChange={(e) => setProblemStatementId(e.target.value)}
@@ -233,7 +233,7 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
 
                 {contest?.number === 9 && (
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs text-[#F4F4F5]">Fashion Theme</label>
+                    <label className="mb-1 block text-xs text-[#141414]">Fashion Theme</label>
                     <select
                       value={fashionTheme}
                       onChange={(e) => setFashionTheme(e.target.value)}
@@ -249,7 +249,7 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
 
                 {contest?.number === 1 && (
                   <div className="sm:col-span-2">
-                    <label className="mb-1 block text-xs text-[#F4F4F5]">Community Name</label>
+                    <label className="mb-1 block text-xs text-[#141414]">Community Name</label>
                     <input
                       value={communityName}
                       onChange={(e) => setCommunityName(e.target.value)}
@@ -260,8 +260,8 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
               </div>
 
               {/* Leader */}
-              <div className="rounded-2xl border border-[#FFFFFF]/20 bg-[#121215]/50 p-4">
-                <div className="mb-2.5 text-xs font-bold text-[#FFFFFF] uppercase">Leader Info</div>
+              <div className="rounded-2xl border border-[#141414]/20 bg-[#EDEBE6]/80 p-4">
+                <div className="mb-2.5 text-xs font-bold text-[#1F3FB0] uppercase">Leader Info</div>
                 <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   <input placeholder="Full Name *" value={leaderName} onChange={(e) => setLeaderName(e.target.value)} className="glass-input rounded-xl px-3 py-2 text-sm" />
                   <input inputMode="numeric" maxLength={12} placeholder="12-digit Register No *" value={leaderReg} onChange={(e) => setLeaderReg(e.target.value.replace(/\D/g, '').slice(0, 12))} className="glass-input rounded-xl px-3 py-2 text-sm tabular-nums" />
@@ -279,7 +279,7 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
               {/* Members */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#F4F4F5] uppercase">
+                  <span className="text-xs font-bold text-[#141414] uppercase">
                     Additional Members ({members.length})
                   </span>
                   <button
@@ -290,13 +290,13 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
                         { fullName: '', registerNumber: '', department: 'CSE', year: '3rd Year' },
                       ])
                     }
-                    className="inline-flex items-center gap-1 rounded-lg border border-[#FFFFFF]/30 bg-[#FFFFFF]/10 px-2.5 py-1 text-xs font-semibold text-[#F4F4F5]"
+                    className="inline-flex items-center gap-1 rounded-lg border border-[#1F3FB0]/45 bg-[#1F3FB0]/8 px-2.5 py-1 text-xs font-semibold text-[#141414]"
                   >
                     <Plus className="h-3.5 w-3.5" /> Add
                   </button>
                 </div>
                 {members.map((m, idx) => (
-                  <div key={idx} className="grid grid-cols-12 gap-2 rounded-xl border border-white/8 bg-white/4 p-2.5">
+                  <div key={idx} className="grid grid-cols-12 gap-2 rounded-xl border border-[#141414]/12 bg-[#EDEBE6]/60 p-2.5">
                     <input
                       placeholder="Name"
                       value={m.fullName}
@@ -321,7 +321,7 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
                     <button
                       type="button"
                       onClick={() => setMembers((p) => p.filter((_, i) => i !== idx))}
-                      className="col-span-1 flex items-center justify-center text-rose-400 hover:text-rose-300"
+                      className="col-span-1 flex items-center justify-center text-[#B83A26] hover:text-[#B83A26]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -329,10 +329,10 @@ export function TeamEditModal({ open, mode, initialTeam, onClose, onSave }: Prop
                 ))}
               </div>
 
-              {err && <div className="rounded-xl bg-rose-500/15 px-3 py-2 text-xs text-rose-200">{err}</div>}
+              {err && <div className="rounded-xl bg-[#FAF4F2] px-3 py-2 text-xs text-[#7A1E12]">{err}</div>}
             </div>
 
-            <div className="mt-6 flex items-center justify-end gap-3 border-t border-white/10 pt-4">
+            <div className="mt-6 flex items-center justify-end gap-3 border-t border-[#141414]/15 pt-4">
               <button type="button" onClick={onClose} className="btn-glass rounded-xl px-4 py-2.5 text-xs">
                 Cancel
               </button>

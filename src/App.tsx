@@ -14,7 +14,7 @@ export default function App() {
   return (
     <AppProvider>
       <BrowserRouter>
-        <div className="relative min-h-screen bg-[#09090B] text-zinc-100">
+        <div className="relative min-h-screen bg-[#F8F7F4] text-[#0F172A]">
           <BackgroundCanvas />
           <ScrollProgressBar />
           <Navbar />

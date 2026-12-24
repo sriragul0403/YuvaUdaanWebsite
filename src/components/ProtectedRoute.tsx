@@ -6,8 +6,8 @@ export function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
   if (authLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#09090B]">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#FFFFFF]/25 border-t-[#FFFFFF]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F8F7F4]">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-slate-200 border-t-[#0F172A]" />
       </div>
     );
   }

@@ -1,161 +1,181 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useRef } from 'react';
+import {
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from 'framer-motion';
 import {
   ScrollText,
-  Sparkles,
   Building2,
-  ShieldAlert,
-  CheckSquare,
-  Scale,
   Quote,
+  FileDown,
+  ExternalLink,
 } from 'lucide-react';
-import {
-  GENERAL_REGULATIONS,
-  PATHWAY_STEPS,
-  READINESS_CHECKLIST,
-  SANCTIONS,
-  SCORING_PROCEDURES,
-  SPIRIT_QUOTE,
-  THREE_PILLARS,
-  VENUE_MAP,
-  getContestByNumber,
-} from '../data/contests';
+import { SPIRIT_QUOTE, VENUE_MAP } from '../data/contests';
 import { Contest } from '../types';
 
-export function RuleBookSection({
-  onSelectContest,
-}: {
+function AnimatedEventPoster() {
+  const frameRef = useRef<HTMLDivElement>(null);
+  const mouseX = useMotionValue(0.5);
+  const mouseY = useMotionValue(0.5);
+
+  const rotateY = useSpring(useTransform(mouseX, [0, 1], [-8, 8]), {
+    stiffness: 180,
+    damping: 20,
+  });
+  const rotateX = useSpring(useTransform(mouseY, [0, 1], [8, -8]), {
+    stiffness: 180,
+    damping: 20,
+  });
+
+  const sheenX = useTransform(mouseX, [0, 1], ['0%', '100%']);
+  const sheenY = useTransform(mouseY, [0, 1], ['0%', '100%']);
+  const sheenBg = useMotionTemplate`radial-gradient(380px circle at ${sheenX} ${sheenY}, rgba(255,255,255,0.34), transparent 62%)`;
+
+  const handleMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = frameRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    mouseX.set((e.clientX - rect.left) / rect.width);
+    mouseY.set((e.clientY - rect.top) / rect.height);
+  };
+
+  const handleLeave = () => {
+    mouseX.set(0.5);
+    mouseY.set(0.5);
+  };
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 28, scale: 0.94 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+      className="relative mx-auto w-full max-w-[460px] lg:col-span-6"
+      style={{ perspective: 1100 }}
+    >
+      {/* Breathing soft pillar glow behind the poster */}
+      <motion.div
+        animate={{ scale: [0.96, 1.04, 0.96], opacity: [0.45, 0.72, 0.45] }}
+        transition={{ duration: 6, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute -inset-4 rounded-[2.2rem] blur-2xl"
+        style={{
+          background:
+            'linear-gradient(135deg, rgba(37,99,235,0.28) 0%, rgba(5,150,105,0.24) 50%, rgba(217,119,6,0.30) 100%)',
+        }}
+      />
+
+      {/* Interactive 3D tilt + gentle float wrapper */}
+      <motion.div
+        ref={frameRef}
+        onMouseMove={handleMove}
+        onMouseLeave={handleLeave}
+        style={{ rotateX, rotateY, transformStyle: 'preserve-3d' }}
+        animate={{ y: [0, -8, 0] }}
+        transition={{ duration: 5.5, repeat: Infinity, ease: 'easeInOut' }}
+        className="group relative overflow-hidden rounded-3xl shadow-[0_28px_60px_-20px_rgba(15,23,42,0.28)]"
+      >
+        <img
+          src="/yuva-udaan-2027-poster.jpg"
+          alt="Yuva Udaan 2027 Official Event Poster — SRM TRP Engineering College"
+          className="block h-auto w-full select-none"
+          draggable={false}
+        />
+
+        {/* Cursor-following glossy light sheen */}
+        <motion.div
+          style={{ background: sheenBg }}
+          className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+        />
+      </motion.div>
+    </motion.div>
+  );
+}
+
+export function RuleBookSection(_props: {
   onSelectContest: (contest: Contest) => void;
 }) {
-  const [tab, setTab] = useState<'rules' | 'scoring' | 'checklist'>('rules');
-
   return (
     <section
       id="rule-book"
       className="relative z-10 mx-auto max-w-7xl scroll-mt-20 overflow-x-clip px-4 py-16 sm:px-6 sm:py-24"
     >
-      {/* Spirit of the Day + Edition Badge */}
+      {/* Header + Quote + PDF Actions */}
       <motion.div
-        initial={{ opacity: 0, y: 26 }}
+        initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.65, ease: [0.22, 1, 0.36, 1] }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="text-center"
       >
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#FFFFFF]/35 bg-[#FFFFFF]/10 px-4 py-1.5 text-[11px] font-bold tracking-[0.2em] text-[#F4F4F5] uppercase">
-          <ScrollText className="h-3.5 w-3.5 text-[#FFFFFF]" />
+        <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-1.5 text-[11px] font-bold tracking-[0.18em] text-emerald-800 uppercase">
+          <ScrollText className="h-3.5 w-3.5 text-emerald-600" />
           {SPIRIT_QUOTE.edition}
         </span>
 
-        <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-white sm:text-5xl">
+        <h2 className="mt-4 font-display text-3xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl">
           Official <span className="text-gold-gradient">Rule Book</span> &amp; Venue Map
         </h2>
 
         <div className="glass-card mx-auto mt-6 max-w-3xl rounded-3xl px-6 py-5 text-center sm:px-8">
-          <Quote className="mx-auto h-5 w-5 text-[#FFFFFF]/70" />
-          <p className="mt-2 font-display text-lg font-bold text-[#F4F4F5] sm:text-2xl">
+          <Quote className="mx-auto h-5 w-5 text-slate-300" />
+          <p className="mt-2 font-display text-lg font-bold text-[#0F172A] sm:text-2xl">
             “{SPIRIT_QUOTE.text}”
           </p>
-          <p className="mt-1.5 text-xs font-semibold tracking-wider text-[#F4F4F5] uppercase">
+          <p className="mt-1.5 text-xs font-semibold tracking-wider text-slate-500 uppercase">
             — {SPIRIT_QUOTE.author} • {SPIRIT_QUOTE.occasion}
           </p>
         </div>
-      </motion.div>
 
-      {/* Three Pillars: Create | Serve | Express */}
-      <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-3">
-        {THREE_PILLARS.map((pillar, idx) => (
-          <motion.div
-            key={pillar.name}
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.55, delay: idx * 0.08 }}
-            className="glass-card rounded-3xl p-5"
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="/yuva-udaan-2027-official-rule-book.pdf"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-gold inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm"
           >
-            <div className="flex items-center justify-between">
-              <h3
-                className="font-display text-xl font-extrabold"
-                style={{ color: pillar.accent }}
-              >
-                {pillar.name}
-              </h3>
-              <Sparkles className="h-4 w-4" style={{ color: pillar.accent }} />
-            </div>
-            <p className="mt-1 text-xs text-[#F4F4F5]">{pillar.tagline}</p>
-            <div className="mt-4 flex flex-wrap gap-1.5">
-              {pillar.contests.map((num) => {
-                const c = getContestByNumber(num);
-                if (!c) return null;
-                return (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => onSelectContest(c)}
-                    className="rounded-lg border border-white/12 bg-white/5 px-2.5 py-1 text-[11px] font-semibold text-zinc-100 transition hover:border-[#FFFFFF]/55 hover:bg-[#FFFFFF]/12 hover:text-[#F4F4F5]"
-                  >
-                    #{num} {c.code}
-                  </button>
-                );
-              })}
-            </div>
-          </motion.div>
-        ))}
-      </div>
-
-      {/* 8-Step Official Pathway */}
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        className="glass-card mt-6 rounded-3xl p-4 sm:p-5"
-      >
-        <div className="mb-3 text-[11px] font-bold tracking-[0.18em] text-[#FFFFFF] uppercase">
-          Article 10 • Official 8-Step Pathway
-        </div>
-        <div className="flex flex-nowrap gap-2 overflow-x-auto pb-1 lg:grid lg:grid-cols-8 lg:overflow-visible lg:pb-0">
-          {PATHWAY_STEPS.map((p) => (
-            <div
-              key={p.step}
-              className="min-w-[115px] shrink-0 rounded-2xl border border-white/10 bg-[#121215]/55 px-3 py-2.5 text-center lg:min-w-0"
-            >
-              <div className="mx-auto flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-white to-zinc-300 font-display text-[11px] font-extrabold text-black">
-                {p.step}
-              </div>
-              <div className="mt-1.5 font-display text-xs font-bold text-white">{p.title}</div>
-              <div className="text-[10px] text-[#F4F4F5]/75">{p.date}</div>
-            </div>
-          ))}
+            <ExternalLink className="h-4 w-4" />
+            View Official Rule Book (PDF)
+          </a>
+          <a
+            href="/yuva-udaan-2027-official-rule-book.pdf"
+            download="Yuva-Udaan-2027-Official-Rule-Book.pdf"
+            className="btn-glass inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm"
+          >
+            <FileDown className="h-4 w-4 text-emerald-600" />
+            Download PDF (20 Pages)
+          </a>
         </div>
       </motion.div>
 
-      {/* Floor-by-Floor Venue Map + Rule Book Tabs */}
-      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Venue Map */}
+      {/* Venue Map + Bare Animated Poster */}
+      <div className="mt-12 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        {/* Floor-by-Floor Venue Map */}
         <motion.div
-          initial={{ opacity: 0, x: -24 }}
+          initial={{ opacity: 0, x: -20 }}
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, amount: 0.15 }}
-          className="glass-card rounded-3xl p-5 sm:p-6 lg:col-span-5"
+          className="glass-card rounded-3xl p-5 sm:p-6 lg:col-span-6"
         >
-          <div className="flex items-center gap-2 font-display text-sm font-bold tracking-wider text-[#FFFFFF] uppercase">
-            <Building2 className="h-4 w-4" />
+          <div className="flex items-center gap-2 font-display text-sm font-bold tracking-wider text-[#0F172A] uppercase">
+            <Building2 className="h-4 w-4 text-emerald-600" />
             Floor-by-Floor Venue Map (8 Jan)
           </div>
           <div className="mt-4 space-y-2.5">
             {VENUE_MAP.map((row) => (
               <div
                 key={row.floor}
-                className="flex flex-col gap-1 rounded-2xl border border-white/8 bg-[#121215]/55 px-3.5 py-2.5 sm:flex-row sm:items-center sm:gap-3"
+                className="flex flex-col gap-1.5 rounded-2xl border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 sm:flex-row sm:items-center sm:gap-3"
               >
-                <span className="w-24 shrink-0 font-display text-xs font-extrabold text-[#F4F4F5]">
+                <span className="w-24 shrink-0 font-display text-xs font-extrabold text-[#0F172A]">
                   {row.floor}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {row.zones.map((z) => (
                     <span
                       key={z}
-                      className="rounded-lg border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-[#F4F4F5]"
+                      className="rounded-lg border border-slate-200 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-700"
                     >
                       {z}
                     </span>
@@ -166,127 +186,8 @@ export function RuleBookSection({
           </div>
         </motion.div>
 
-        {/* Regulations / Scoring / Checklist */}
-        <motion.div
-          initial={{ opacity: 0, x: 24 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, amount: 0.15 }}
-          className="glass-card flex flex-col rounded-3xl p-5 sm:p-6 lg:col-span-7"
-        >
-          <div className="flex flex-nowrap gap-1.5 overflow-x-auto pb-1">
-            {[
-              { id: 'rules' as const, label: 'Articles 2–9', icon: ShieldAlert },
-              { id: 'scoring' as const, label: 'Scoring & Objections', icon: Scale },
-              { id: 'checklist' as const, label: 'Readiness Checklist', icon: CheckSquare },
-            ].map((item) => {
-              const Icon = item.icon;
-              const active = tab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTab(item.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                    active
-                      ? 'bg-gradient-to-r from-white to-zinc-300 text-black'
-                      : 'border border-white/10 bg-white/4 text-[#F4F4F5] hover:text-white'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  {item.label}
-                </button>
-              );
-            })}
-          </div>
-
-          <AnimatePresence mode="wait">
-            {tab === 'rules' && (
-              <motion.div
-                key="rules"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.22 }}
-                className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2"
-              >
-                {GENERAL_REGULATIONS.map((reg) => (
-                  <div
-                    key={reg.article}
-                    className="rounded-2xl border border-white/8 bg-[#121215]/55 p-3.5"
-                  >
-                    <div className="text-[10px] font-bold tracking-wider text-[#FFFFFF] uppercase">
-                      {reg.article} • {reg.title}
-                    </div>
-                    <p className="mt-1 text-xs leading-relaxed text-[#F4F4F5]">{reg.text}</p>
-                  </div>
-                ))}
-              </motion.div>
-            )}
-
-            {tab === 'scoring' && (
-              <motion.div
-                key="scoring"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.22 }}
-                className="mt-4 space-y-4"
-              >
-                <div>
-                  <h4 className="font-display text-xs font-bold tracking-wider text-[#FFFFFF] uppercase">
-                    Articles 12 &amp; 13 • Scoring &amp; 15-Minute Objection Window
-                  </h4>
-                  <ul className="mt-2.5 space-y-2 text-xs leading-relaxed text-[#F4F4F5]">
-                    {SCORING_PROCEDURES.map((line, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-[#FFFFFF]" />
-                        <span>{line}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="rounded-2xl border border-rose-400/30 bg-rose-950/20 p-4">
-                  <h4 className="font-display text-xs font-bold tracking-wider text-rose-300 uppercase">
-                    Article 14 • Grounds for Disqualification
-                  </h4>
-                  <ul className="mt-2 grid grid-cols-1 gap-1.5 text-xs text-rose-100/90 sm:grid-cols-2">
-                    {SANCTIONS.map((s) => (
-                      <li key={s} className="flex items-start gap-2">
-                        <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-rose-400" />
-                        <span>{s}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </motion.div>
-            )}
-
-            {tab === 'checklist' && (
-              <motion.div
-                key="checklist"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.22 }}
-                className="mt-4 space-y-2.5"
-              >
-                {READINESS_CHECKLIST.map((item, i) => (
-                  <div
-                    key={i}
-                    className="flex items-start gap-3 rounded-2xl border border-emerald-400/20 bg-emerald-950/15 px-4 py-3 text-xs text-zinc-100"
-                  >
-                    <CheckSquare className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                    <span>{item}</span>
-                  </div>
-                ))}
-                <p className="pt-2 text-center text-[11px] font-semibold text-[#F4F4F5]/85">
-                  “{SPIRIT_QUOTE.motto}”
-                </p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-        </motion.div>
+        {/* Clean Uncropped Poster with 3D Motion */}
+        <AnimatedEventPoster />
       </div>
     </section>
   );

@@ -33,10 +33,10 @@ import { TeamEditModal } from '../components/admin/TeamEditModal';
 import { DeleteConfirmModal } from '../components/admin/DeleteConfirmModal';
 
 const STATUS_BADGE: Record<RegistrationStatus, string> = {
-  Confirmed: 'border-sky-400/35 bg-sky-500/15 text-sky-200',
-  'Checked-In': 'border-emerald-400/40 bg-emerald-500/16 text-emerald-200',
-  Waitlist: 'border-white/25 bg-zinc-500/16 text-[#F4F4F5]',
-  Disqualified: 'border-rose-400/40 bg-rose-500/16 text-rose-200',
+  Confirmed: 'border-[#1F3FB0]/45 bg-[#1F3FB0]/10 text-[#1F3FB0]',
+  'Checked-In': 'border-[#1F3FB0]/60 bg-[#1F3FB0]/10 text-[#1F3FB0]',
+  Waitlist: 'border-[#141414]/35 bg-[#141414]/10 text-[#141414]',
+  Disqualified: 'border-[#B83A26]/70 bg-[#FAF4F2] text-[#7A1E12]',
 };
 
 export function AdminDashboardPage() {
@@ -270,12 +270,12 @@ export function AdminDashboardPage() {
       <div className="mb-7 flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
         <div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-full border border-[#FFFFFF]/35 bg-[#FFFFFF]/12 px-3 py-0.5 text-[10px] font-bold tracking-widest text-[#F4F4F5] uppercase">
+            <span className="rounded-full border border-[#1F3FB0]/50 bg-[#1F3FB0]/10 px-3 py-0.5 text-[10px] font-bold tracking-widest text-[#141414] uppercase">
               Admin Dashboard • {isLiveFirebase ? 'Firebase Live' : 'Local Preview'}
             </span>
-            <span className="text-xs text-[#F4F4F5]/75">Signed in as {user?.email}</span>
+            <span className="text-xs text-[#6D6A63]">Signed in as {user?.email}</span>
           </div>
-          <h1 className="mt-1.5 font-display text-3xl font-extrabold text-white">
+          <h1 className="mt-1.5 font-display text-3xl font-extrabold text-[#141414]">
             Yuva Udaan 2027 <span className="text-gold-gradient">Control Center</span>
           </h1>
         </div>
@@ -286,8 +286,8 @@ export function AdminDashboardPage() {
             onClick={handleToggleRegistrations}
             className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
               settings.registrationOpen
-                ? 'border-emerald-400/45 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25'
-                : 'border-rose-400/45 bg-rose-500/15 text-rose-200 hover:bg-rose-500/25'
+                ? 'border-[#1F3FB0] bg-[#1F3FB0]/10 text-[#1F3FB0] hover:bg-[#1F3FB0]/25'
+                : 'border-[#B83A26] bg-[#FAF4F2] text-[#7A1E12] hover:bg-[#B83A26]/25'
             }`}
           >
             <Power className="h-4 w-4" />
@@ -316,7 +316,7 @@ export function AdminDashboardPage() {
 
           <button
             onClick={() => signOutAdmin()}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/6 px-3.5 py-2.5 text-xs font-medium text-[#F4F4F5] transition hover:bg-white/12 hover:text-white"
+            className="inline-flex items-center gap-1.5 rounded-xl border border-[#141414]/20 bg-[#EDEBE6] px-3.5 py-2.5 text-xs font-medium text-[#141414] transition hover:bg-[#141414]/10 hover:text-[#1F3FB0]"
           >
             <LogOut className="h-3.5 w-3.5" /> Logout
           </button>
@@ -326,10 +326,10 @@ export function AdminDashboardPage() {
       {/* Top KPI Cards */}
       <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: 'Total Registered Teams', value: totalTeams, sub: `${registrations.length} total records`, icon: Trophy, color: 'text-[#FFFFFF]' },
-          { label: 'Total Student Participants', value: totalParticipants, sub: 'Leaders + Team Members', icon: Users, color: 'text-sky-300' },
-          { label: 'Sustainable Fashion Slots', value: `${fashionLeft} / 60`, sub: `${fashionClaimed} teams booked`, icon: Sparkles, color: 'text-zinc-300' },
-          { label: 'Most Popular Contest', value: mostPopularContest.contest.shortTitle, sub: `${mostPopularContest.count} registered teams`, icon: Flame, color: 'text-[#F4F4F5]' },
+          { label: 'Total Registered Teams', value: totalTeams, sub: `${registrations.length} total records`, icon: Trophy, color: 'text-[#1F3FB0]' },
+          { label: 'Total Student Participants', value: totalParticipants, sub: 'Leaders + Team Members', icon: Users, color: 'text-[#1F3FB0]' },
+          { label: 'Sustainable Fashion Slots', value: `${fashionLeft} / 60`, sub: `${fashionClaimed} teams booked`, icon: Sparkles, color: 'text-[#6D6A63]' },
+          { label: 'Most Popular Contest', value: mostPopularContest.contest.shortTitle, sub: `${mostPopularContest.count} registered teams`, icon: Flame, color: 'text-[#141414]' },
         ].map((kpi, idx) => {
           const Icon = kpi.icon;
           return (
@@ -341,13 +341,13 @@ export function AdminDashboardPage() {
               className="glass-card rounded-2xl p-5"
             >
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold text-[#F4F4F5]/75">{kpi.label}</span>
+                <span className="text-xs font-semibold text-[#6D6A63]">{kpi.label}</span>
                 <Icon className={`h-5 w-5 ${kpi.color}`} />
               </div>
-              <div className="mt-2 font-display text-2xl font-extrabold text-white sm:text-3xl">
+              <div className="mt-2 font-display text-2xl font-extrabold text-[#141414] sm:text-3xl">
                 {kpi.value}
               </div>
-              <div className="mt-0.5 text-xs text-[#F4F4F5]/75">{kpi.sub}</div>
+              <div className="mt-0.5 text-xs text-[#6D6A63]">{kpi.sub}</div>
             </motion.div>
           );
         })}
@@ -369,7 +369,7 @@ export function AdminDashboardPage() {
           {(settings.announcementBanner || bannerDraft.trim()) && (
             <button
               onClick={handleRemoveBanner}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-rose-400/40 bg-rose-500/15 px-3.5 py-2.5 text-xs font-semibold text-rose-200 transition hover:bg-rose-500/25"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#B83A26]/70 bg-[#FAF4F2] px-3.5 py-2.5 text-xs font-semibold text-[#7A1E12] transition hover:bg-[#B83A26]/25"
             >
               <Trash2 className="h-3.5 w-3.5" />
               Remove Announcement
@@ -382,7 +382,7 @@ export function AdminDashboardPage() {
       <div className="glass-card mb-5 space-y-3 rounded-3xl p-4 sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#F4F4F5]/75" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#6D6A63]" />
             <input
               type="text"
               value={search}
@@ -403,7 +403,7 @@ export function AdminDashboardPage() {
               onClick={handleExportCSV}
               className="btn-glass inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs"
             >
-              <Download className="h-4 w-4 text-[#FFFFFF]" /> Export CSV
+              <Download className="h-4 w-4 text-[#1F3FB0]" /> Export CSV
             </button>
           </div>
         </div>
@@ -442,9 +442,9 @@ export function AdminDashboardPage() {
           </select>
         </div>
 
-        <div className="flex items-center justify-between text-[11px] text-[#F4F4F5]/75">
+        <div className="flex items-center justify-between text-[11px] text-[#6D6A63]">
           <span>
-            Showing <strong className="text-[#FFFFFF]">{filtered.length}</strong> of {registrations.length} registrations
+            Showing <strong className="text-[#1F3FB0]">{filtered.length}</strong> of {registrations.length} registrations
           </span>
           {(contestFilter !== 'all' || deptFilter !== 'all' || yearFilter !== 'all' || problemFilter !== 'all' || statusFilter !== 'all' || search) && (
             <button
@@ -456,7 +456,7 @@ export function AdminDashboardPage() {
                 setProblemFilter('all');
                 setStatusFilter('all');
               }}
-              className="font-semibold text-[#FFFFFF] hover:underline"
+              className="font-semibold text-[#1F3FB0] hover:underline"
             >
               Clear filters
             </button>
@@ -469,7 +469,7 @@ export function AdminDashboardPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[1040px] border-collapse text-left text-xs">
             <thead>
-              <tr className="border-b border-[#FFFFFF]/20 bg-[#121215]/90 font-display text-[11px] tracking-wider text-[#F4F4F5] uppercase">
+              <tr className="border-b border-[#141414]/20 bg-[#EDEBE6] font-display text-[11px] tracking-wider text-[#141414] uppercase">
                 <th className="px-4 py-3.5">Team ID</th>
                 <th className="px-4 py-3.5">Contest</th>
                 <th className="px-4 py-3.5">Problem / Theme</th>
@@ -481,7 +481,7 @@ export function AdminDashboardPage() {
                 <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/8">
+            <tbody className="divide-y divide-[#141414]/12">
               {filtered.map((team) => {
                 const c = getContestByNumber(team.primaryContest);
                 const detail =
@@ -490,29 +490,29 @@ export function AdminDashboardPage() {
                   team.contestSpecificData?.communityName ||
                   '—';
                 return (
-                  <tr key={team.id || team.teamId} className="transition hover:bg-white/4">
-                    <td className="px-4 py-3 font-mono font-bold text-[#FFFFFF]">{team.teamId}</td>
+                  <tr key={team.id || team.teamId} className="transition hover:bg-[#EDEBE6]/60">
+                    <td className="px-4 py-3 font-mono font-bold text-[#1F3FB0]">{team.teamId}</td>
                     <td className="px-4 py-3">
-                      <div className="font-semibold text-white">
+                      <div className="font-semibold text-[#141414]">
                         #{team.primaryContest} {c?.shortTitle}
                       </div>
                       {team.addOnContests?.length > 0 && (
-                        <div className="text-[10px] text-emerald-300">
+                        <div className="text-[10px] text-[#1F3FB0]">
                           +{team.addOnContests.map((n) => `#${n}`).join(', ')}
                         </div>
                       )}
                     </td>
-                    <td className="max-w-[160px] truncate px-4 py-3 text-[#F4F4F5]" title={detail}>
+                    <td className="max-w-[160px] truncate px-4 py-3 text-[#141414]" title={detail}>
                       {detail}
                     </td>
-                    <td className="px-4 py-3 font-semibold text-white">{team.teamName}</td>
+                    <td className="px-4 py-3 font-semibold text-[#141414]">{team.teamName}</td>
                     <td className="px-4 py-3">
-                      <div className="text-zinc-100">{team.leader.fullName}</div>
-                      <div className="text-[11px] text-[#F4F4F5]/75">
+                      <div className="text-[#141414]">{team.leader.fullName}</div>
+                      <div className="text-[11px] text-[#6D6A63]">
                         {team.leader.registerNumber} • {team.leader.phone}
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-center font-bold text-[#F4F4F5]">
+                    <td className="px-4 py-3 text-center font-bold text-[#141414]">
                       {1 + (team.members?.length || 0)}
                     </td>
                     <td className="px-4 py-3">
@@ -520,7 +520,7 @@ export function AdminDashboardPage() {
                         {(team.branches || [team.leader.department]).map((b) => (
                           <span
                             key={b}
-                            className="rounded bg-white/8 px-1.5 py-0.5 text-[10px] text-[#F4F4F5]"
+                            className="rounded bg-[#EDEBE6] px-1.5 py-0.5 text-[10px] text-[#141414]"
                           >
                             {b}
                           </span>
@@ -533,31 +533,31 @@ export function AdminDashboardPage() {
                         onChange={(e) => handleQuickStatus(team, e.target.value as RegistrationStatus)}
                         className={`rounded-full border px-2.5 py-1 text-[10px] font-bold focus:outline-none ${STATUS_BADGE[team.status]}`}
                       >
-                        <option value="Confirmed" className="bg-[#09090B] text-white">Confirmed</option>
-                        <option value="Checked-In" className="bg-[#09090B] text-white">Checked-In</option>
-                        <option value="Waitlist" className="bg-[#09090B] text-white">Waitlist</option>
-                        <option value="Disqualified" className="bg-[#09090B] text-white">Disqualified</option>
+                        <option value="Confirmed" className="bg-[#F4F2ED] text-[#141414]">Confirmed</option>
+                        <option value="Checked-In" className="bg-[#F4F2ED] text-[#141414]">Checked-In</option>
+                        <option value="Waitlist" className="bg-[#F4F2ED] text-[#141414]">Waitlist</option>
+                        <option value="Disqualified" className="bg-[#F4F2ED] text-[#141414]">Disqualified</option>
                       </select>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1.5">
                         <button
                           onClick={() => setViewTeam(team)}
-                          className="rounded-lg border border-sky-400/25 bg-sky-500/10 p-1.5 text-sky-300 transition hover:bg-sky-500/25"
+                          className="rounded-lg border border-[#1F3FB0]/30 bg-[#1F3FB0]/8 p-1.5 text-[#1F3FB0] transition hover:bg-[#1F3FB0]/18"
                           title="View Details"
                         >
                           <Eye className="h-3.5 w-3.5" />
                         </button>
                         <button
                           onClick={() => setEditModal({ open: true, mode: 'edit', team })}
-                          className="rounded-lg border border-[#FFFFFF]/25 bg-[#FFFFFF]/10 p-1.5 text-[#F4F4F5] transition hover:bg-[#FFFFFF]/25"
+                          className="rounded-lg border border-[#141414]/25 bg-[#1F3FB0]/8 p-1.5 text-[#141414] transition hover:bg-[#1F3FB0]/25"
                           title="Edit Team"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                         </button>
                         <button
                           onClick={() => setDeleteTeam(team)}
-                          className="rounded-lg border border-rose-400/25 bg-rose-500/10 p-1.5 text-rose-300 transition hover:bg-rose-500/25"
+                          className="rounded-lg border border-[#B83A26]/40 bg-[#FAF4F2] p-1.5 text-[#B83A26] transition hover:bg-[#B83A26]/25"
                           title="Delete Team"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
@@ -569,7 +569,7 @@ export function AdminDashboardPage() {
               })}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-sm text-[#F4F4F5]/75">
+                  <td colSpan={9} className="px-4 py-12 text-center text-sm text-[#6D6A63]">
                     No team registrations match your current search/filters.
                   </td>
                 </tr>
