@@ -7,6 +7,7 @@ import { ToastContainer } from './components/ToastContainer';
 import { ProtectedRoute } from './components/ProtectedRoute';
 import { HomePage } from './pages/HomePage';
 import { RegisterPage } from './pages/RegisterPage';
+import { FindPassportPage } from './pages/FindPassportPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 
@@ -22,6 +23,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/register" element={<RegisterPage />} />
+            <Route path="/passport" element={<FindPassportPage />} />
             <Route path="/organiser" element={<AdminLoginPage />} />
             <Route
               path="/organiser/dashboard"

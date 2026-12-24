@@ -605,7 +605,10 @@ function getScheduleClash(
           Team Registration <span className="text-gold-gradient">• Free (₹0)</span>
         </h1>
         <p className="mt-1.5 text-sm text-[#141414]">
-          No student login needed. Finish all steps to unlock your QR Digital Talent Passport.
+          No student login needed. Finish all steps to unlock your QR Digital Talent Passport.{' '}
+          <Link to="/passport" className="font-bold text-[#1F3FB0] underline">
+            Already registered? Find My Passport
+          </Link>
         </p>
       </div>
 

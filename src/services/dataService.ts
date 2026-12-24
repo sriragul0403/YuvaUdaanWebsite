@@ -188,6 +188,22 @@ export function subscribeSettings(callback: (settings: AppSettings) => void): ()
   };
 }
 
+function withTimeout<T>(promise: Promise<T>, ms: number, message: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(new Error(message)), ms);
+    promise.then(
+      (val) => {
+        window.clearTimeout(timer);
+        resolve(val);
+      },
+      (err) => {
+        window.clearTimeout(timer);
+        reject(err);
+      }
+    );
+  });
+}
+
 export async function createRegistration(
   payload: Omit<Registration, 'id' | 'teamId' | 'createdAt' | 'branches'>,
   existingRegistrations: Registration[]
@@ -201,7 +217,11 @@ export async function createRegistration(
   let allActiveRegs = existingRegistrations.filter((r) => r.status !== 'Disqualified');
   let contestScopedRegs = allActiveRegs.filter((r) => r.primaryContest === payload.primaryContest);
   if (isFirebaseConfigured && db) {
-    const snap = await getDocs(collection(db, 'registrations'));
+    const snap = await withTimeout(
+      getDocs(collection(db, 'registrations')),
+      15000,
+      'Could not reach the registration database. Please check your internet connection and try again.'
+    );
     const allDocs = snap.docs.map((d) => ({
       id: d.id,
       ...(d.data() as Omit<Registration, 'id'>),
@@ -320,10 +340,14 @@ export async function createRegistration(
       ...fullRecord,
       createdAtISO: nowISO,
     });
-    const docRef = await addDoc(collection(db, 'registrations'), {
-      ...cleanPayload,
-      createdAt: serverTimestamp(),
-    });
+    const docRef = await withTimeout(
+      addDoc(collection(db, 'registrations'), {
+        ...cleanPayload,
+        createdAt: serverTimestamp(),
+      }),
+      15000,
+      'Registration submission timed out. Please try again in a moment.'
+    );
     return { ...fullRecord, id: docRef.id };
   }
 

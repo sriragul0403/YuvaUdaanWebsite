@@ -76,6 +76,7 @@ export function Footer() {
             <div className="mt-4 grid grid-cols-2 gap-2 text-sm text-slate-600">
               <a href="#home" className="hover:text-[#0F172A]">Home</a>
               <Link to="/register" className="hover:text-[#0F172A]">Register Team</Link>
+              <Link to="/passport" className="hover:text-[#0F172A]">Find My Passport</Link>
               <a href="#contests" className="hover:text-[#0F172A]">11 Contests</a>
               <a href="#schedule" className="hover:text-[#0F172A]">8 Jan Schedule</a>
               <a href="#rule-book" className="hover:text-[#0F172A]">Official Rule Book</a>
