@@ -99,10 +99,9 @@ export function RegisterPage() {
     const pParam = searchParams.get('problem');
     if (cParam) {
       const c = getContestByNumber(cParam);
-      if (c?.type === 'primary') {
+      if (c) {
         setPrimaryContest(c.number);
-      } else if (c?.type === 'addon') {
-        setAddOnContests([c.number]);
+        setAddOnContests([]);
       }
     }
     if (pParam) {
@@ -249,142 +248,26 @@ export function RegisterPage() {
     }
   };
 
-// Exact Official Rule Book pairwise time-clash checker (works for ANY 2 contests 1–11)
-function getScheduleClash(
-  firstNum: number | null,
-  secondNum: number | null,
-  subEvent?: string
-): { hasClash: boolean; reason: string } {
-  if (!firstNum || !secondNum || firstNum === secondNum) return { hasClash: false, reason: '' };
-  const pair = [firstNum, secondNum].sort((a, b) => a - b);
-  const c1 = getContestByNumber(pair[0]);
-  const c2 = getContestByNumber(pair[1]);
-  const name1 = c1 ? `Contest ${c1.number} (${c1.shortTitle})` : `Contest ${pair[0]}`;
-  const name2 = c2 ? `Contest ${c2.number} (${c2.shortTitle})` : `Contest ${pair[1]}`;
-
-  // Article 2 mutual exclusion: Contest 1 and Contest 11 cannot be combined
-  if (pair[0] === 1 && pair[1] === 11) {
-    return {
-      hasClash: true,
-      reason: `${name1} and ${name2} cannot be combined (Article 2). Please choose a different contest.`,
-    };
-  }
-
-  // Contest 10 (Yuva Sansad & Kala Utsav) has clash-free pre-submitted / walk-in options
-  const other = pair[0] === 10 ? pair[1] : pair[1] === 10 ? pair[0] : null;
-  if (other !== null) {
-    if (!subEvent) return { hasClash: false, reason: '' };
-    const otherContest = getContestByNumber(other);
-    const otherName = otherContest ? `Contest ${otherContest.number} (${otherContest.shortTitle})` : `Contest ${other}`;
-    const otherWindow = other === 8 ? '11:00 AM–2:00 PM' : other === 2 ? '11:00 AM–4:00 PM' : '11:00 AM–1:00 PM';
-    const morningClash = [
-      'Yuva Sansad (teams of 10)',
-      'Vivekananda Voice (3-minute speech)',
-      'Painting and Live Sketching (60 minutes)',
-    ];
-    if (morningClash.includes(subEvent)) {
-      return {
-        hasClash: true,
-        reason: `Time clash: "${subEvent}" runs 11:00 AM–1:00 PM, which overlaps ${otherName} (${otherWindow}). Pick a clash-free item (60-Second Reel, 3-minute Short Film, or Photography Wall).`,
-      };
-    }
-    if (subEvent === 'Nukkad Natak (8 minutes, up to 10 students)') {
-      return {
-        hasClash: true,
-        reason: `Time clash: "Nukkad Natak" runs 2:00–3:30 PM, which overlaps ${otherName} Finals (2:00–3:30 PM). Pick a clash-free item (60-Second Reel, 3-minute Short Film, or Photography Wall).`,
-      };
-    }
-    return { hasClash: false, reason: '' };
-  }
-
-  // Every other contest pair (1, 2, 3, 4, 5, 6, 7, 8, 9, 11) overlaps during 11:00 AM–1:00 PM
-  const w1 = pair[0] === 2 ? '11:00 AM–4:00 PM' : pair[0] === 7 ? '11:00 AM–12:30 PM' : pair[0] === 8 ? '11:00 AM–2:00 PM' : '11:00 AM–1:00 PM';
-  const w2 = pair[1] === 2 ? '11:00 AM–4:00 PM' : pair[1] === 7 ? '11:00 AM–12:30 PM' : pair[1] === 8 ? '11:00 AM–2:00 PM' : '11:00 AM–1:00 PM';
-  return {
-    hasClash: true,
-    reason: `Time clash: ${name1} (${w1}) overlaps with ${name2} (${w2}).`,
-  };
-}
-
-  // Unified toggle for ANY 2 of the 11 contests (keeps Firestore schema compatible)
-  const selectedNumbers = useMemo(() => {
-    const nums: number[] = [];
-    if (primaryContest) nums.push(primaryContest);
-    for (const a of addOnContests) {
-      if (!nums.includes(a)) nums.push(a);
-    }
-    return nums;
-  }, [primaryContest, addOnContests]);
-
+  // Single-event selection: each participant/team picks EXACTLY 1 contest
   const toggleContest = (num: number) => {
-    let next: number[];
-    if (selectedNumbers.includes(num)) {
-      next = selectedNumbers.filter((n) => n !== num);
-    } else if (selectedNumbers.length < 2) {
-      next = [...selectedNumbers, num];
-    } else {
-      // Replace the second choice smoothly when user picks a 3rd contest
-      next = [selectedNumbers[0], num];
-    }
-
-    // Keep internal primaryContest / addOnContests fields compatible with Firestore
-    const first = next[0] ?? null;
-    const second = next[1] ?? null;
-    const isFirstAddonOnly = first !== null && [2, 7, 10].includes(first);
-    const isSecondMain = second !== null && ![2, 7, 10].includes(second);
-
-    if (first !== null && second !== null && isFirstAddonOnly && isSecondMain) {
-      setPrimaryContest(second);
-      setAddOnContests([first]);
-    } else {
-      setPrimaryContest(first);
-      setAddOnContests(second !== null ? [second] : []);
-    }
-
+    const next = primaryContest === num ? null : num;
+    setPrimaryContest(next);
+    setAddOnContests([]);
     setProblemStatementId('');
-    setSpecificData((sd) => {
-      const cleaned = { ...sd };
-      if (!next.includes(2)) {
-        delete cleaned.stallName;
-        delete cleaned.productCategory;
-        delete cleaned.priceRange;
-        delete cleaned.lyricsCornerSlot;
-      }
-      if (!next.includes(7)) {
-        delete cleaned.wasteCategory;
-        delete cleaned.wasteMaterialNote;
-      }
-      if (!next.includes(10)) {
-        delete cleaned.subEvent;
-      }
-      return cleaned;
-    });
+    setSpecificData({});
   };
 
   // Step Validations
-  const selectedAddOn = addOnContests.length === 1 ? addOnContests[0] : null;
-  const step1Clash = useMemo(
-    () => getScheduleClash(selectedNumbers[0] ?? null, selectedNumbers[1] ?? null),
-    [selectedNumbers]
-  );
-  const step2Clash = useMemo(
-    () => getScheduleClash(primaryContest, selectedAddOn, specificData.subEvent),
-    [primaryContest, selectedAddOn, specificData.subEvent]
-  );
-
   const step1Valid = useMemo(() => {
-    if (selectedNumbers.length !== 2) return false;
-    for (const num of selectedNumbers) {
-      const c = getContestByNumber(num);
-      if (!c) return false;
-      if (c.slotCap && getContestTeamCount(c.number) >= c.slotCap) return false;
-    }
-    if (step1Clash.hasClash) return false;
+    if (!primaryContest) return false;
+    const c = getContestByNumber(primaryContest);
+    if (!c) return false;
+    if (c.slotCap && getContestTeamCount(c.number) >= c.slotCap) return false;
     return true;
-  }, [selectedNumbers, getContestTeamCount, step1Clash.hasClash]);
+  }, [primaryContest, getContestTeamCount]);
 
   const step2Validation = useMemo(() => {
-    if (!selectedContest) return { ok: false, msg: 'Select a primary contest first.' };
+    if (!selectedContest) return { ok: false, msg: 'Select a contest first.' };
 
     if (selectedContest.number === 1) {
       if (!specificData.communityName?.trim()) return { ok: false, msg: 'Enter the community name.' };
@@ -426,26 +309,22 @@ function getScheduleClash(
       return { ok: false, msg: 'Select a sustainable runway theme.' };
     }
 
-    if (addOnContests.includes(2)) {
+    if (selectedContest.number === 2) {
       if (!specificData.stallName?.trim() || !specificData.productCategory || !specificData.priceRange?.trim()) {
         return { ok: false, msg: 'Complete Yuva Bazaar stall name, category, and price range.' };
       }
     }
 
-    if (addOnContests.includes(7) && !specificData.wasteCategory) {
+    if (selectedContest.number === 7 && !specificData.wasteCategory) {
       return { ok: false, msg: 'Choose a category for Waste-to-Wonder.' };
     }
 
-    if (addOnContests.includes(10) && !specificData.subEvent) {
+    if (selectedContest.number === 10 && !specificData.subEvent) {
       return { ok: false, msg: 'Select a sub-event for Yuva Sansad & Kala Utsav.' };
     }
 
-    if (step2Clash.hasClash) {
-      return { ok: false, msg: step2Clash.reason };
-    }
-
     return { ok: true, msg: '' };
-  }, [selectedContest, specificData, problemStatementId, addOnContests, communityTakenCount, getProblemStatementCount, step2Clash]);
+  }, [selectedContest, specificData, problemStatementId, communityTakenCount, getProblemStatementCount]);
 
   const step3Validation = useMemo(() => {
     if (!selectedContest) return { ok: false, msg: 'Select a contest.' };
@@ -666,34 +545,29 @@ function getScheduleClash(
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="glass-card-strong rounded-3xl p-5 sm:p-8"
         >
-          {/* STEP 1: CHOOSE ANY 2 CONTESTS (ALL 11 UNIFIED) */}
+          {/* STEP 1: CHOOSE 1 CONTEST (ALL 11 UNIFIED) */}
           {step === 1 && (
             <div className="space-y-6">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <div>
                   <h2 className="font-display text-2xl font-extrabold text-[#141414]">
-                    Pick Any 2 Contests <span className="text-[#B83A26]">*</span>
+                    Pick Your Contest <span className="text-[#B83A26]">*</span>
                   </h2>
                   <p className="mt-1 text-sm text-[#6D6A63]">
-                    Choose <strong>2 contests</strong> from the 11 below with <strong>no time clash</strong>.
-                    Tap a selected card again to unselect it.
+                    Each participant can participate in <strong>1 event</strong>. Select one contest from the 11 below.
                   </p>
                 </div>
                 <span className="rounded-full border border-[#141414]/20 bg-[#EDEBE6] px-3.5 py-1.5 text-xs font-bold text-[#141414]">
-                  Selected: {selectedNumbers.length} / 2
+                  Selected: {primaryContest ? 1 : 0} / 1
                 </span>
               </div>
 
               <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
                 {CONTESTS.map((c) => {
-                  const selected = selectedNumbers.includes(c.number);
+                  const selected = primaryContest === c.number;
                   const regCount = getContestTeamCount(c.number);
                   const slotsLeft = c.slotCap ? Math.max(0, c.slotCap - regCount) : null;
                   const isFull = c.slotCap ? slotsLeft === 0 : false;
-                  const clashesWithSelected =
-                    !selected &&
-                    selectedNumbers.length === 1 &&
-                    getScheduleClash(selectedNumbers[0], c.number).hasClash;
 
                   return (
                     <button
@@ -705,12 +579,8 @@ function getScheduleClash(
                       className={`group relative flex flex-col rounded-2xl border p-4 text-left transition-all ${
                         isFull
                           ? 'cursor-not-allowed border-[#B83A26]/50 bg-[#FAF4F2] opacity-60'
-                          : selected && step1Clash.hasClash
-                          ? 'border-[#B83A26] bg-[#FAF4F2] shadow-sm'
                           : selected
                           ? 'border-[#1F3FB0] bg-[#1F3FB0]/8 shadow-md'
-                          : clashesWithSelected
-                          ? 'border-[#B83A26]/30 bg-[#FAF4F2]/50 hover:border-[#B83A26]'
                           : 'border-[#141414]/15 bg-[#EDEBE6]/80 hover:border-[#1F3FB0]'
                       }`}
                     >
@@ -734,9 +604,7 @@ function getScheduleClash(
 
                         <div
                           className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                            selected && step1Clash.hasClash
-                              ? 'border-[#B83A26] bg-[#B83A26]'
-                              : selected
+                            selected
                               ? 'border-[#1F3FB0] bg-[#1F3FB0]'
                               : 'border-slate-300'
                           }`}
@@ -750,21 +618,13 @@ function getScheduleClash(
 
                       <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] font-semibold">
                         <span className="rounded-md bg-[#EDEBE6] px-2 py-0.5 text-[#141414]">
-                          {c.minTeamSize}–{c.maxTeamSize} Members
+                          {c.minTeamSize === c.maxTeamSize
+                            ? `${c.minTeamSize} Member${c.minTeamSize === 1 ? '' : 's'}`
+                            : `${c.minTeamSize}–${c.maxTeamSize} Members`}
                         </span>
                         {c.crossBranchRequired && (
                           <span className="inline-flex items-center gap-1 rounded-md bg-[#141414]/10 px-2 py-0.5 text-[#141414]">
                             <GitBranch className="h-3 w-3" /> ≥2 Branches
-                          </span>
-                        )}
-                        {clashesWithSelected && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#B83A26]/12 px-2 py-0.5 font-bold text-[#B83A26]">
-                            <AlertTriangle className="h-3 w-3" /> Time Clash
-                          </span>
-                        )}
-                        {!selected && selectedNumbers.length === 1 && !clashesWithSelected && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
-                            <Check className="h-3 w-3" /> No Clash Option
                           </span>
                         )}
                         {c.slotCap ? (
@@ -785,23 +645,6 @@ function getScheduleClash(
                   );
                 })}
               </div>
-
-              {step1Clash.hasClash && (
-                <div className="flex items-start gap-2.5 rounded-2xl border border-[#B83A26] bg-[#FAF4F2] px-4 py-3 text-xs font-semibold text-[#B83A26]">
-                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                  <span>
-                    {step1Clash.reason} <strong>You cannot proceed with a time clash</strong> — please choose a non-clashing pair (Contest 10 includes clash-free options).
-                  </span>
-                </div>
-              )}
-
-              {selectedNumbers.length < 2 && (
-                <div className="flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
-                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
-                  Please select <strong>{2 - selectedNumbers.length}</strong> more{' '}
-                  {2 - selectedNumbers.length === 1 ? 'contest' : 'contests'} to continue.
-                </div>
-              )}
             </div>
           )}
 
@@ -816,8 +659,7 @@ function getScheduleClash(
                   2. Contest-Specific Details
                 </h2>
                 <p className="mt-1 text-sm text-[#141414]">
-                  Fill in the dynamic fields tailored to <strong>{selectedContest.title}</strong>
-                  {addOnContests.length > 0 && ' and your selected add-on(s)'}.
+                  Fill in the details tailored to <strong>{selectedContest.title}</strong>.
                 </p>
               </div>
 
@@ -1026,8 +868,8 @@ function getScheduleClash(
                 </div>
               )}
 
-              {/* Add-On 2: Yuva Bazaar */}
-              {addOnContests.includes(2) && (
+              {/* Contest 2: Yuva Bazaar */}
+              {selectedContest.number === 2 && (
                 <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#141414]/35 bg-[#EDEBE6] p-5 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <div className="font-display text-sm font-bold text-[#1F3FB0]">
@@ -1093,8 +935,8 @@ function getScheduleClash(
                 </div>
               )}
 
-              {/* Add-On 7: Waste-to-Wonder category + note */}
-              {addOnContests.includes(7) && (
+              {/* Contest 7: Waste-to-Wonder category + note */}
+              {selectedContest.number === 7 && (
                 <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#1F3FB0]/35 bg-[#EDEBE6] p-5 sm:grid-cols-2">
                   <div className="sm:col-span-2 font-display text-sm font-bold text-[#1F3FB0]">
                     Waste-to-Wonder Details
@@ -1132,8 +974,8 @@ function getScheduleClash(
                 </div>
               )}
 
-              {/* Add-On 10: Yuva Sansad & Kala Utsav */}
-              {addOnContests.includes(10) && (
+              {/* Contest 10: Yuva Sansad & Kala Utsav */}
+              {selectedContest.number === 10 && (
                 <div className="rounded-2xl border border-[#141414]/25 bg-[#EDEBE6]/80 p-5">
                   <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                     Yuva Sansad &amp; Kala Utsav Sub-Event *
@@ -1141,30 +983,18 @@ function getScheduleClash(
                   <select
                     value={specificData.subEvent || ''}
                     onChange={(e) => updateSpecific('subEvent', e.target.value)}
-                    className={`glass-input w-full rounded-xl px-4 py-3 text-sm ${
-                      step2Clash.hasClash ? 'border-[#B83A26]' : ''
-                    }`}
+                    className="glass-input w-full rounded-xl px-4 py-3 text-sm"
                   >
                     <option value="">Select item...</option>
-                    {KALA_SUB_EVENTS.map((ev) => {
-                      const evClash = getScheduleClash(primaryContest, 10, ev);
-                      return (
-                        <option key={ev} value={ev}>
-                          {ev} {evClash.hasClash ? '— [TIME CLASH]' : '— [No Clash]'}
-                        </option>
-                      );
-                    })}
+                    {KALA_SUB_EVENTS.map((ev) => (
+                      <option key={ev} value={ev}>
+                        {ev}
+                      </option>
+                    ))}
                   </select>
-                  {step2Clash.hasClash ? (
-                    <div className="mt-3 flex items-start gap-2 rounded-xl border border-[#B83A26] bg-[#FAF4F2] px-3.5 py-2.5 text-xs font-semibold text-[#B83A26]">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                      <span>{step2Clash.reason}</span>
-                    </div>
-                  ) : (
-                    <p className="mt-2 text-[11px] text-[#6D6A63]">
-                      Clash-free options: <strong>60-Second Reel</strong>, <strong>3-minute Short Film</strong> (upload due 5 Jan), and <strong>Photography Wall</strong> (walk-in).
-                    </p>
-                  )}
+                  <p className="mt-2 text-[11px] text-[#6D6A63]">
+                    Reels &amp; Short Films upload due 5 Jan • Sansad motions given 7 Jan (max 2 teams of 10 per department) • Photography Wall is walk-in.
+                  </p>
                 </div>
               )}
             </div>

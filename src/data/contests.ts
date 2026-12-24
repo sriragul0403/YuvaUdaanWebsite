@@ -940,7 +940,7 @@ export const VENUE_MAP = [
 ];
 
 export const GENERAL_REGULATIONS = [
-  { article: 'Article 2', title: 'Eligibility', text: 'Every student, any year, any branch. Choose ONE team contest from 1, 3, 4, 5, 6, 8, 9 or 11; add one from 2, 7 or 10 if times do not clash. Cannot enter both Contest 1 and Contest 11.' },
+  { article: 'Article 2', title: 'Eligibility', text: 'Every student, any year, any branch. Each participant can participate in ONE contest from 1 to 11.' },
   { article: 'Article 3', title: 'Registration', text: 'Free and online; closes 31 December. You receive a Team ID and a QR Talent Passport. Contest 1 teams name a community & contact person; Contest 11 teams choose one TH ID.' },
   { article: 'Article 4', title: 'Reporting', text: 'Reach your venue 30 minutes early. A team more than 15 minutes late may be disqualified. Check in with your Talent Passport from 9:00 to 10:00 AM.' },
   { article: 'Article 5', title: 'Integrity', text: 'Work must be your own. Open-source tools and pre-trained models are allowed with credit. Fake proof or copied work means disqualification.' },
