@@ -978,7 +978,7 @@ export function getContestByNumber(num: number): Contest | undefined {
 }
 
 export function getContestPoster(num: number): string {
-  return `/posters/contest-${String(num).padStart(2, '0')}.jpg`;
+  return `/posters/contest-${String(num).padStart(2, '0')}.jpg?v=2`;
 }
 
 export function getProblemById(problemId?: string) {
