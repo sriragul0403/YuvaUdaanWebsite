@@ -54,13 +54,9 @@ function ContestCard({
 
         <div className="flex flex-col items-end gap-1.5">
           <span
-            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase ${
-              contest.type === 'primary'
-                ? `${pillar.border} ${pillar.softBg}`
-                : 'border-amber-200 bg-amber-50 text-amber-700'
-            }`}
+            className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase ${pillar.border} ${pillar.softBg}`}
           >
-            {contest.type === 'primary' ? `${pillar.name} • #${contest.number}` : `Add-On #${contest.number}`}
+            {`${pillar.name} • #${contest.number}`}
           </span>
 
           {contest.slotCap ? (
@@ -169,22 +165,19 @@ function ContestCard({
   );
 }
 
-type FilterKey = 'all' | 'primary' | 'addon' | 'create' | 'serve' | 'express';
+type FilterKey = 'all' | 'create' | 'serve' | 'express';
 
 export function ContestsExplorer({ onSelectContest }: { onSelectContest: (c: Contest) => void }) {
   const [filter, setFilter] = useState<FilterKey>('all');
 
   const filtered = CONTESTS.filter((c) => {
     if (filter === 'all') return true;
-    if (filter === 'primary' || filter === 'addon') return c.type === filter;
     const pillar = getPillarForContest(c.number).name.toLowerCase();
     return pillar === filter;
   });
 
   const tabs: { id: FilterKey; label: string; count: number; dot?: string }[] = [
     { id: 'all', label: 'All Contests', count: 11 },
-    { id: 'primary', label: 'Primary (Pick 1)', count: 8 },
-    { id: 'addon', label: 'Add-On', count: 3 },
     { id: 'create', label: 'Create', count: 5, dot: '#2563EB' },
     { id: 'serve', label: 'Serve', count: 3, dot: '#059669' },
     { id: 'express', label: 'Express', count: 3, dot: '#D97706' },

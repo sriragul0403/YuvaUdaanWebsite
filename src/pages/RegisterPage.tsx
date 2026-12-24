@@ -720,16 +720,16 @@ function getScheduleClash(
                 </div>
               </div>
 
-              {/* Add-On Contests (Mandatory — Must Pick 1 Without Time Clash) */}
+              {/* Second Contest Selection (Mandatory — Must Pick 1 Without Time Clash) */}
               <div className="border-t border-[#141414]/15 pt-6">
                 <h3 className="font-display text-lg font-bold text-[#141414]">
-                  2. Pick Your Add-On Contest <span className="text-[#B83A26]">*</span>{' '}
+                  2. Pick Your Second Contest <span className="text-[#B83A26]">*</span>{' '}
                   <span className="text-xs font-normal text-[#6D6A63]">
                     (Mandatory — Pick 1, no time clash)
                   </span>
                 </h3>
                 <p className="mt-1 text-xs text-[#1F3FB0]">
-                  You <strong>must</strong> pick one add-on contest whose timing does <strong>not</strong> clash with your main contest.
+                  You <strong>must</strong> pick one contest from below whose timing does <strong>not</strong> clash with your first contest.
                 </p>
 
                 <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -804,7 +804,7 @@ function getScheduleClash(
                   <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#B83A26] bg-[#FAF4F2] px-4 py-3 text-xs font-semibold text-[#B83A26]">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                     <span>
-                      {step1Clash.reason} <strong>You cannot proceed with a time clash</strong> — please choose a non-clashing add-on contest (Contest 10 with Reel, Short Film, or Photography Wall).
+                      {step1Clash.reason} <strong>You cannot proceed with a time clash</strong> — please choose a non-clashing contest (Contest 10 with Reel, Short Film, or Photography Wall).
                     </span>
                   </div>
                 )}
@@ -812,7 +812,7 @@ function getScheduleClash(
                 {primaryContest && addOnContests.length === 0 && (
                   <div className="mt-4 flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
                     <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
-                    Please select 1 add-on contest to continue.
+                    Please select 1 more contest from the list above to continue.
                   </div>
                 )}
               </div>
@@ -1045,7 +1045,7 @@ function getScheduleClash(
                 <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#141414]/35 bg-[#EDEBE6] p-5 sm:grid-cols-2">
                   <div className="sm:col-span-2">
                     <div className="font-display text-sm font-bold text-[#1F3FB0]">
-                      Add-On: Yuva Bazaar Stall Details
+                      Yuva Bazaar Stall Details
                     </div>
                     <p className="mt-0.5 text-[11px] text-[#6D6A63]">
                       Original handmade creations only (no resale). <strong>Strictly NO food items.</strong> Bring price card, UPI QR, tablecloth &amp; change.
@@ -1111,7 +1111,7 @@ function getScheduleClash(
               {addOnContests.includes(7) && (
                 <div className="grid grid-cols-1 gap-4 rounded-2xl border border-[#1F3FB0]/35 bg-[#EDEBE6] p-5 sm:grid-cols-2">
                   <div className="sm:col-span-2 font-display text-sm font-bold text-[#1F3FB0]">
-                    Add-On: Waste-to-Wonder Details
+                    Waste-to-Wonder Details
                   </div>
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
@@ -1150,7 +1150,7 @@ function getScheduleClash(
               {addOnContests.includes(10) && (
                 <div className="rounded-2xl border border-[#141414]/25 bg-[#EDEBE6]/80 p-5">
                   <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
-                    Add-On: Yuva Sansad &amp; Kala Utsav Sub-Event *
+                    Yuva Sansad &amp; Kala Utsav Sub-Event *
                   </label>
                   <select
                     value={specificData.subEvent || ''}

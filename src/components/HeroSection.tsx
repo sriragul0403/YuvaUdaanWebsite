@@ -92,14 +92,20 @@ export function HeroSection() {
           <span>{EVENT_CONFIG.eventSubtitle} • {EVENT_CONFIG.eventDateLabel}</span>
         </motion.div>
 
-        <motion.p
+        {/* College name (prominent) followed by organizing cell */}
+        <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.06 }}
-          className="mt-3 text-xs font-semibold tracking-[0.18em] text-slate-500 uppercase"
+          className="mt-4 flex flex-col items-center gap-1"
         >
-          {EVENT_CONFIG.collegeName} • {EVENT_CONFIG.organizers}
-        </motion.p>
+          <p className="font-display text-lg font-extrabold tracking-[0.14em] text-[#0F172A] uppercase sm:text-2xl lg:text-[1.7rem]">
+            {EVENT_CONFIG.collegeName}
+          </p>
+          <p className="text-xs font-bold tracking-[0.22em] text-slate-600 uppercase sm:text-sm">
+            {EVENT_CONFIG.organizers}
+          </p>
+        </motion.div>
 
         {/* Kinetic Editorial Headline */}
         <motion.h1

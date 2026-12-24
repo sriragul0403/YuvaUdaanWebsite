@@ -36,7 +36,7 @@ export function QuickStatsStrip() {
     {
       label: 'Official Contests',
       value: <AnimatedNumber value={11} />,
-      sub: '8 Primary • 3 Add-On',
+      sub: 'Across Create, Serve & Express',
       icon: Trophy,
       badge: 'bg-blue-50 text-blue-600 border-blue-100',
     },

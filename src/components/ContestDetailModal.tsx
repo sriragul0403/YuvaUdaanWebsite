@@ -97,13 +97,9 @@ export function ContestDetailModal({ contest, onClose }: Props) {
                         Contest {contest.number} of 11 • {contest.code}
                       </span>
                       <span
-                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase ${
-                          contest.type === 'primary'
-                            ? `${pillar.border} ${pillar.softBg}`
-                            : 'border-amber-200 bg-amber-50 text-amber-700'
-                        }`}
+                        className={`rounded-full border px-2.5 py-0.5 text-[10px] font-bold tracking-wider uppercase ${pillar.border} ${pillar.softBg}`}
                       >
-                        {contest.type === 'primary' ? `${pillar.name} • Primary` : 'Add-On'}
+                        {pillar.name}
                       </span>
                       {contest.crossBranchRequired && (
                         <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-700 uppercase">
