@@ -977,6 +977,10 @@ export function getContestByNumber(num: number): Contest | undefined {
   return CONTESTS.find((c) => c.number === num);
 }
 
+export function getContestPoster(num: number): string {
+  return `/posters/contest-${String(num).padStart(2, '0')}.jpg`;
+}
+
 export function getProblemById(problemId?: string) {
   if (!problemId) return undefined;
   for (const contest of CONTESTS) {

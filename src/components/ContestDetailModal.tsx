@@ -18,7 +18,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { Contest } from '../types';
-import { getPillarForContest } from '../data/contests';
+import { getContestPoster, getPillarForContest } from '../data/contests';
 import { DynamicIcon } from './ContestIcon';
 import { useApp } from '../context/AppContext';
 
@@ -126,6 +126,21 @@ export function ContestDetailModal({ contest, onClose }: Props) {
 
             {/* Scrollable Body */}
             <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain px-4 py-5 sm:space-y-6 sm:px-8">
+              {/* Full Uncropped Contest Poster */}
+              <a
+                href={getContestPoster(contest.number)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mx-auto block max-w-[380px] overflow-hidden rounded-2xl border border-[#E4E2DC] bg-white shadow-sm transition hover:shadow-md"
+                title="Open full-size poster"
+              >
+                <img
+                  src={getContestPoster(contest.number)}
+                  alt={`${contest.title} official poster`}
+                  className="block h-auto w-full object-contain"
+                />
+              </a>
+
               {/* Quick Meta */}
               <div className="space-y-2.5">
                 <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">

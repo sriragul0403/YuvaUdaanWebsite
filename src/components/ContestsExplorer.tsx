@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Users, MapPin, ArrowUpRight, GitBranch, Sparkles, UserCheck } from 'lucide-react';
-import { CONTESTS, getPillarForContest } from '../data/contests';
+import { CONTESTS, getContestPoster, getPillarForContest } from '../data/contests';
 import { Contest } from '../types';
 import { DynamicIcon } from './ContestIcon';
 import { useApp } from '../context/AppContext';
@@ -39,6 +39,16 @@ function ContestCard({
         className="pointer-events-none absolute inset-x-0 top-0 h-[3px]"
         style={{ backgroundColor: pillar.color }}
       />
+
+      {/* Event Poster Preview */}
+      <div className="mb-4 w-full overflow-hidden rounded-2xl border border-slate-200 bg-slate-50">
+        <img
+          src={getContestPoster(contest.number)}
+          alt={`${contest.title} poster`}
+          loading="lazy"
+          className="aspect-[3/4] w-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+        />
+      </div>
 
       <div className="flex w-full items-start justify-between gap-3">
         <div className="flex items-center gap-3">
