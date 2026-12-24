@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Users, MapPin, ArrowUpRight, GitBranch, Sparkles, UserCheck } from 'lucide-react';
 import { CONTESTS, getContestPoster, getPillarForContest } from '../data/contests';
@@ -175,24 +174,7 @@ function ContestCard({
   );
 }
 
-type FilterKey = 'all' | 'create' | 'serve' | 'express';
-
 export function ContestsExplorer({ onSelectContest }: { onSelectContest: (c: Contest) => void }) {
-  const [filter, setFilter] = useState<FilterKey>('all');
-
-  const filtered = CONTESTS.filter((c) => {
-    if (filter === 'all') return true;
-    const pillar = getPillarForContest(c.number).name.toLowerCase();
-    return pillar === filter;
-  });
-
-  const tabs: { id: FilterKey; label: string; count: number; dot?: string }[] = [
-    { id: 'all', label: 'All Contests', count: 11 },
-    { id: 'create', label: 'Create', count: 5, dot: '#2563EB' },
-    { id: 'serve', label: 'Serve', count: 3, dot: '#059669' },
-    { id: 'express', label: 'Express', count: 3, dot: '#D97706' },
-  ];
-
   return (
     <section
       id="contests"
@@ -216,50 +198,10 @@ export function ContestsExplorer({ onSelectContest }: { onSelectContest: (c: Con
           Tap any contest sheet to open full steps, rules, venue, timing, bring list, 100-mark
           judging rubric, and direct registration.
         </p>
-
-        {/* Animated Filter Pills */}
-        <div className="glass-card mt-8 flex max-w-full flex-wrap items-center justify-center gap-1 rounded-2xl p-1.5">
-          {tabs.map((tab) => {
-            const active = filter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setFilter(tab.id)}
-                className={`relative shrink-0 whitespace-nowrap rounded-xl px-3 py-1.5 text-xs font-bold transition sm:px-4 sm:py-2 ${
-                  active ? 'text-white' : 'text-slate-600 hover:text-[#0F172A]'
-                }`}
-              >
-                {active && (
-                  <motion.span
-                    layoutId="contestFilterPill"
-                    transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                    className="absolute inset-0 rounded-xl bg-[#0F172A] shadow-sm"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  {tab.dot && (
-                    <span
-                      className="h-2 w-2 rounded-full"
-                      style={{ backgroundColor: active ? '#FFFFFF' : tab.dot }}
-                    />
-                  )}
-                  <span>{tab.label}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] leading-none ${
-                      active ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'
-                    }`}
-                  >
-                    {tab.count}
-                  </span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
       </motion.div>
 
       <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((contest, idx) => (
+        {CONTESTS.map((contest, idx) => (
           <ContestCard
             key={contest.id}
             contest={contest}
