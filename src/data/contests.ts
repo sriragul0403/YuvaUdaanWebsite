@@ -26,6 +26,7 @@ export const EVENT_CONFIG = {
     { role: 'Student Coordinator', name: 'Kesava S (II Year ECE)', phone: '+91 94872 16307' },
   ],
   entryFee: '₹0',
+  whatsappGroupUrl: 'https://chat.whatsapp.com/EVTd4Gx3nbnDQt10dcoARM?mode=gi_t',
 };
 
 export const CONTACT_GROUPS = [

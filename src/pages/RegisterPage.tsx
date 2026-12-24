@@ -18,6 +18,7 @@ import {
   FileCheck2,
   Award,
   ClipboardList,
+  MessageCircle,
 } from 'lucide-react';
 import {
   CONTESTS,
@@ -1407,6 +1408,30 @@ export function RegisterPage() {
               </div>
 
               <TalentPassportCard registration={completedReg} />
+
+              {/* Official WhatsApp Group Join Banner */}
+              <div className="mx-auto flex w-full max-w-lg flex-col items-center gap-3 rounded-3xl border-2 border-emerald-300 bg-emerald-50 p-5 text-center shadow-sm">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-sm">
+                  <MessageCircle className="h-6 w-6" />
+                </div>
+                <div>
+                  <h3 className="font-display text-lg font-extrabold text-emerald-950">
+                    Join the Official WhatsApp Group
+                  </h3>
+                  <p className="mt-1 text-xs text-emerald-800">
+                    Get event-day updates, reporting times, room numbers, and announcements directly from the organisers.
+                  </p>
+                </div>
+                <a
+                  href={EVENT_CONFIG.whatsappGroupUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 px-6 py-3.5 font-display text-sm font-bold text-white shadow-md transition hover:bg-emerald-700"
+                >
+                  <MessageCircle className="h-4 w-4" />
+                  Join WhatsApp Group Now
+                </a>
+              </div>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                 <Link
