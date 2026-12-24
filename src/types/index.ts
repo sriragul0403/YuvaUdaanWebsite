@@ -140,7 +140,7 @@ export const DEPARTMENTS = [
   'EEE',
   'MECH',
   'CIVIL',
-  'CSBS',
+  'AIML',
 ] as const;
 
 export const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'] as const;

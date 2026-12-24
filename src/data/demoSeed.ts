@@ -251,10 +251,10 @@ export const DEMO_SEED_REGISTRATIONS: Registration[] = [
     teamName: 'CauveryMetrics',
     leader: { fullName: 'Swetha Balasubramanian', registerNumber: '230103019', department: 'AI&DS', year: '2nd Year', email: 'swetha.b@srmtrp.edu.in', phone: '9842100114' },
     members: [
-      { fullName: 'Tamilselvan M', registerNumber: '230109005', department: 'CSBS', year: '2nd Year' },
+      { fullName: 'Tamilselvan M', registerNumber: '230109005', department: 'AIML', year: '2nd Year' },
     ],
     status: 'Confirmed',
-    branches: ['AI&DS', 'CSBS'],
+    branches: ['AI&DS', 'AIML'],
   },
   {
     id: 'demo-15',
@@ -286,9 +286,9 @@ export const DEMO_SEED_REGISTRATIONS: Registration[] = [
     leader: { fullName: 'Sathish Kumar', registerNumber: '220107009', department: 'IT', year: '3rd Year', email: 'sathish.k@srmtrp.edu.in', phone: '9842100116' },
     members: [
       { fullName: 'Ramya N', registerNumber: '220103025', department: 'AI&DS', year: '3rd Year' },
-      { fullName: 'Manikandan R', registerNumber: '220109014', department: 'CSBS', year: '3rd Year' },
+      { fullName: 'Manikandan R', registerNumber: '220109014', department: 'AIML', year: '3rd Year' },
     ],
     status: 'Confirmed',
-    branches: ['IT', 'AI&DS', 'CSBS'],
+    branches: ['IT', 'AI&DS', 'AIML'],
   },
 ];
