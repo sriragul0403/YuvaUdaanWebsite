@@ -655,7 +655,7 @@ export const CONTESTS: Contest[] = [
     submissionRequired: '2-page Solution Proposal (by 5 Jan)',
     facultyCoordinator: 'Dr. A. Joseph Sagaya Kennedy, ASP, Physics',
     facultyPhone: '+91 88705 94450',
-    studentCoordinators: 'K Sriragul – CSE • Sridhar R – CSE',
+    studentCoordinators: 'Sridhar R - CSE • Sri Ragul K - CSE',
     budgetLimit: 'Prototype up to ₹5,000',
     aim: 'The college has already collected the problems of Thathamangalam village (56 field surveys, pop. 2,500). Propose the best practical solution to one of TH-01 to TH-10. Top 3 solutions are recommended for adoption in the village!',
     whatYouDo: [
