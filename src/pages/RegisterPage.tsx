@@ -20,11 +20,10 @@ import {
   ClipboardList,
 } from 'lucide-react';
 import {
-  ADDON_CONTESTS,
+  CONTESTS,
   EVENT_CONFIG,
   FASHION_THEMES,
   KALA_SUB_EVENTS,
-  PRIMARY_CONTESTS,
   getContestByNumber,
 } from '../data/contests';
 import {
@@ -223,31 +222,6 @@ export function RegisterPage() {
   const leaderPhoneError = getPhoneError(leader.phone, true);
   const contactPhoneError = getPhoneError(specificData.contactPersonPhone || '', false);
 
-  // Single-select optional add-on (0 or 1 only) — also clears stale fields from previous add-on
-  const toggleAddOn = (num: number) => {
-    setAddOnContests((prev) => {
-      const next = prev.includes(num) ? [] : [num];
-      setSpecificData((sd) => {
-        const cleaned = { ...sd };
-        if (!next.includes(2)) {
-          delete cleaned.stallName;
-          delete cleaned.productCategory;
-          delete cleaned.priceRange;
-          delete cleaned.lyricsCornerSlot;
-        }
-        if (!next.includes(7)) {
-          delete cleaned.wasteCategory;
-          delete cleaned.wasteMaterialNote;
-        }
-        if (!next.includes(10)) {
-          delete cleaned.subEvent;
-        }
-        return cleaned;
-      });
-      return next;
-    });
-  };
-
   const updateSpecific = <K extends keyof ContestSpecificData>(
     key: K,
     val: ContestSpecificData[K]
@@ -275,32 +249,34 @@ export function RegisterPage() {
     }
   };
 
-// Exact Official Rule Book time-clash checker (Primary vs Add-On)
+// Exact Official Rule Book pairwise time-clash checker (works for ANY 2 contests 1–11)
 function getScheduleClash(
-  primaryNum: number | null,
-  addOnNum: number | null,
+  firstNum: number | null,
+  secondNum: number | null,
   subEvent?: string
 ): { hasClash: boolean; reason: string } {
-  if (!primaryNum || !addOnNum) return { hasClash: false, reason: '' };
-  const primary = getContestByNumber(primaryNum);
-  const pName = primary ? `Contest ${primary.number} (${primary.shortTitle})` : `Contest ${primaryNum}`;
-  const pWindow = primaryNum === 8 ? '11:00 AM–2:00 PM' : '11:00 AM–1:00 PM';
+  if (!firstNum || !secondNum || firstNum === secondNum) return { hasClash: false, reason: '' };
+  const pair = [firstNum, secondNum].sort((a, b) => a - b);
+  const c1 = getContestByNumber(pair[0]);
+  const c2 = getContestByNumber(pair[1]);
+  const name1 = c1 ? `Contest ${c1.number} (${c1.shortTitle})` : `Contest ${pair[0]}`;
+  const name2 = c2 ? `Contest ${c2.number} (${c2.shortTitle})` : `Contest ${pair[1]}`;
 
-  if (addOnNum === 7) {
+  // Article 2 mutual exclusion: Contest 1 and Contest 11 cannot be combined
+  if (pair[0] === 1 && pair[1] === 11) {
     return {
       hasClash: true,
-      reason: `Time clash: Waste-to-Wonder builds on the spot from 11:00 AM–12:30 PM (judging 12:30–1:00 PM), which overlaps ${pName} (${pWindow}).`,
+      reason: `${name1} and ${name2} cannot be combined (Article 2). Please choose a different contest.`,
     };
   }
 
-  if (addOnNum === 2) {
-    return {
-      hasClash: true,
-      reason: `Time clash: Yuva Bazaar stalls run from 11:00 AM–4:00 PM, which overlaps ${pName} (${pWindow} & Finals 2:00–3:30 PM).`,
-    };
-  }
-
-  if (addOnNum === 10 && subEvent) {
+  // Contest 10 (Yuva Sansad & Kala Utsav) has clash-free pre-submitted / walk-in options
+  const other = pair[0] === 10 ? pair[1] : pair[1] === 10 ? pair[0] : null;
+  if (other !== null) {
+    if (!subEvent) return { hasClash: false, reason: '' };
+    const otherContest = getContestByNumber(other);
+    const otherName = otherContest ? `Contest ${otherContest.number} (${otherContest.shortTitle})` : `Contest ${other}`;
+    const otherWindow = other === 8 ? '11:00 AM–2:00 PM' : other === 2 ? '11:00 AM–4:00 PM' : '11:00 AM–1:00 PM';
     const morningClash = [
       'Yuva Sansad (teams of 10)',
       'Vivekananda Voice (3-minute speech)',
@@ -309,25 +285,87 @@ function getScheduleClash(
     if (morningClash.includes(subEvent)) {
       return {
         hasClash: true,
-        reason: `Time clash: "${subEvent}" runs 11:00 AM–1:00 PM, which overlaps ${pName} (${pWindow}). Pick a clash-free item (60-Second Reel, 3-minute Short Film, or Photography Wall).`,
+        reason: `Time clash: "${subEvent}" runs 11:00 AM–1:00 PM, which overlaps ${otherName} (${otherWindow}). Pick a clash-free item (60-Second Reel, 3-minute Short Film, or Photography Wall).`,
       };
     }
     if (subEvent === 'Nukkad Natak (8 minutes, up to 10 students)') {
       return {
         hasClash: true,
-        reason: `Time clash: "Nukkad Natak" runs 2:00–3:30 PM, which overlaps ${pName} Finals (2:00–3:30 PM). Pick a clash-free item (60-Second Reel, 3-minute Short Film, or Photography Wall).`,
+        reason: `Time clash: "Nukkad Natak" runs 2:00–3:30 PM, which overlaps ${otherName} Finals (2:00–3:30 PM). Pick a clash-free item (60-Second Reel, 3-minute Short Film, or Photography Wall).`,
       };
     }
+    return { hasClash: false, reason: '' };
   }
 
-  return { hasClash: false, reason: '' };
+  // Every other contest pair (1, 2, 3, 4, 5, 6, 7, 8, 9, 11) overlaps during 11:00 AM–1:00 PM
+  const w1 = pair[0] === 2 ? '11:00 AM–4:00 PM' : pair[0] === 7 ? '11:00 AM–12:30 PM' : pair[0] === 8 ? '11:00 AM–2:00 PM' : '11:00 AM–1:00 PM';
+  const w2 = pair[1] === 2 ? '11:00 AM–4:00 PM' : pair[1] === 7 ? '11:00 AM–12:30 PM' : pair[1] === 8 ? '11:00 AM–2:00 PM' : '11:00 AM–1:00 PM';
+  return {
+    hasClash: true,
+    reason: `Time clash: ${name1} (${w1}) overlaps with ${name2} (${w2}).`,
+  };
 }
+
+  // Unified toggle for ANY 2 of the 11 contests (keeps Firestore schema compatible)
+  const selectedNumbers = useMemo(() => {
+    const nums: number[] = [];
+    if (primaryContest) nums.push(primaryContest);
+    for (const a of addOnContests) {
+      if (!nums.includes(a)) nums.push(a);
+    }
+    return nums;
+  }, [primaryContest, addOnContests]);
+
+  const toggleContest = (num: number) => {
+    let next: number[];
+    if (selectedNumbers.includes(num)) {
+      next = selectedNumbers.filter((n) => n !== num);
+    } else if (selectedNumbers.length < 2) {
+      next = [...selectedNumbers, num];
+    } else {
+      // Replace the second choice smoothly when user picks a 3rd contest
+      next = [selectedNumbers[0], num];
+    }
+
+    // Keep internal primaryContest / addOnContests fields compatible with Firestore
+    const first = next[0] ?? null;
+    const second = next[1] ?? null;
+    const isFirstAddonOnly = first !== null && [2, 7, 10].includes(first);
+    const isSecondMain = second !== null && ![2, 7, 10].includes(second);
+
+    if (first !== null && second !== null && isFirstAddonOnly && isSecondMain) {
+      setPrimaryContest(second);
+      setAddOnContests([first]);
+    } else {
+      setPrimaryContest(first);
+      setAddOnContests(second !== null ? [second] : []);
+    }
+
+    setProblemStatementId('');
+    setSpecificData((sd) => {
+      const cleaned = { ...sd };
+      if (!next.includes(2)) {
+        delete cleaned.stallName;
+        delete cleaned.productCategory;
+        delete cleaned.priceRange;
+        delete cleaned.lyricsCornerSlot;
+      }
+      if (!next.includes(7)) {
+        delete cleaned.wasteCategory;
+        delete cleaned.wasteMaterialNote;
+      }
+      if (!next.includes(10)) {
+        delete cleaned.subEvent;
+      }
+      return cleaned;
+    });
+  };
 
   // Step Validations
   const selectedAddOn = addOnContests.length === 1 ? addOnContests[0] : null;
   const step1Clash = useMemo(
-    () => getScheduleClash(primaryContest, selectedAddOn),
-    [primaryContest, selectedAddOn]
+    () => getScheduleClash(selectedNumbers[0] ?? null, selectedNumbers[1] ?? null),
+    [selectedNumbers]
   );
   const step2Clash = useMemo(
     () => getScheduleClash(primaryContest, selectedAddOn, specificData.subEvent),
@@ -335,16 +373,15 @@ function getScheduleClash(
   );
 
   const step1Valid = useMemo(() => {
-    if (!primaryContest) return false;
-    const c = getContestByNumber(primaryContest);
-    if (!c) return false;
-    if (c.slotCap && getContestTeamCount(c.number) >= c.slotCap) return false;
-    // Mandatory: must choose exactly 1 add-on contest
-    if (addOnContests.length !== 1) return false;
-    // Block proceeding when the chosen main + add-on contest timings clash
+    if (selectedNumbers.length !== 2) return false;
+    for (const num of selectedNumbers) {
+      const c = getContestByNumber(num);
+      if (!c) return false;
+      if (c.slotCap && getContestTeamCount(c.number) >= c.slotCap) return false;
+    }
     if (step1Clash.hasClash) return false;
     return true;
-  }, [primaryContest, addOnContests, getContestTeamCount, step1Clash.hasClash]);
+  }, [selectedNumbers, getContestTeamCount, step1Clash.hasClash]);
 
   const step2Validation = useMemo(() => {
     if (!selectedContest) return { ok: false, msg: 'Select a primary contest first.' };
@@ -626,196 +663,142 @@ function getScheduleClash(
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="glass-card-strong rounded-3xl p-5 sm:p-8"
         >
-          {/* STEP 1: CHOOSE YOUR CONTEST */}
+          {/* STEP 1: CHOOSE ANY 2 CONTESTS (ALL 11 UNIFIED) */}
           {step === 1 && (
-            <div className="space-y-8">
-              <div>
-                <h2 className="font-display text-2xl font-extrabold text-[#141414]">
-                  1. Pick Your Primary Contest <span className="text-[#141414]">*</span>
-                </h2>
-                <p className="mt-1 text-sm text-[#141414]">
-                  Choose exactly <strong>one</strong> primary team contest. Contest 1 and Contest 11
-                  cannot be combined.
-                </p>
-
-                <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                  {PRIMARY_CONTESTS.map((c) => {
-                    const selected = primaryContest === c.number;
-                    const regCount = getContestTeamCount(c.number);
-                    const slotsLeft = c.slotCap ? Math.max(0, c.slotCap - regCount) : null;
-                    const isFull = c.slotCap ? slotsLeft === 0 : false;
-
-                    return (
-                      <button
-                        key={c.number}
-                        type="button"
-                        disabled={isFull}
-                        onClick={() => {
-                          setPrimaryContest(c.number);
-                          setProblemStatementId('');
-                        }}
-                        className={`group relative flex flex-col rounded-2xl border p-4 text-left transition-all ${
-                          isFull
-                            ? 'cursor-not-allowed border-[#B83A26]/50 bg-[#FAF4F2] opacity-60'
-                            : selected
-                            ? 'border-[#1F3FB0] bg-[#1F3FB0]/8 shadow-md'
-                            : 'border-[#141414]/15 bg-[#EDEBE6]/80 hover:border-[#1F3FB0]'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex items-center gap-3">
-                            <div
-                              className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#141414]/15 bg-[#EDEBE6]"
-                              style={{ color: c.accentColor }}
-                            >
-                              <DynamicIcon name={c.icon} className="h-5 w-5" />
-                            </div>
-                            <div>
-                              <div className="text-[10px] font-bold tracking-wider text-[#6D6A63] uppercase">
-                                Contest {c.number} • {c.code}
-                              </div>
-                              <div className="font-display text-base font-bold text-[#141414]">
-                                {c.title}
-                              </div>
-                            </div>
-                          </div>
-
-                          <div
-                            className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
-                              selected ? 'border-[#1F3FB0] bg-[#1F3FB0]' : 'border-slate-300'
-                            }`}
-                          >
-                            {selected && <div className="h-2 w-2 rounded-full bg-[#EDEBE6]" />}
-                          </div>
-                        </div>
-
-                        <p className="mt-2.5 text-xs text-[#141414]">{c.tagline}</p>
-
-                        <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] font-semibold">
-                          <span className="rounded-md bg-[#EDEBE6] px-2 py-0.5 text-[#141414]">
-                            {c.minTeamSize}–{c.maxTeamSize} Members
-                          </span>
-                          {c.crossBranchRequired && (
-                            <span className="inline-flex items-center gap-1 rounded-md bg-[#141414]/10 px-2 py-0.5 text-[#141414]">
-                              <GitBranch className="h-3 w-3" /> ≥2 Branches
-                            </span>
-                          )}
-                          {c.slotCap ? (
-                            <span
-                              className={`ml-auto rounded-full px-2.5 py-0.5 font-bold ${
-                                isFull
-                                  ? 'bg-[#FAF4F2] text-[#B83A26]'
-                                  : 'bg-[#1F3FB0]/12 text-[#141414]'
-                              }`}
-                            >
-                              {isFull ? 'FULL (60/60)' : `${slotsLeft} / ${c.slotCap} Slots Left`}
-                            </span>
-                          ) : (
-                            <span className="ml-auto text-[#6D6A63]">{regCount} teams in</span>
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
+            <div className="space-y-6">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <h2 className="font-display text-2xl font-extrabold text-[#141414]">
+                    Pick Any 2 Contests <span className="text-[#B83A26]">*</span>
+                  </h2>
+                  <p className="mt-1 text-sm text-[#6D6A63]">
+                    Choose <strong>2 contests</strong> from the 11 below with <strong>no time clash</strong>.
+                    Tap a selected card again to unselect it.
+                  </p>
                 </div>
+                <span className="rounded-full border border-[#141414]/20 bg-[#EDEBE6] px-3.5 py-1.5 text-xs font-bold text-[#141414]">
+                  Selected: {selectedNumbers.length} / 2
+                </span>
               </div>
 
-              {/* Second Contest Selection (Mandatory — Must Pick 1 Without Time Clash) */}
-              <div className="border-t border-[#141414]/15 pt-6">
-                <h3 className="font-display text-lg font-bold text-[#141414]">
-                  2. Pick Your Second Contest <span className="text-[#B83A26]">*</span>{' '}
-                  <span className="text-xs font-normal text-[#6D6A63]">
-                    (Mandatory — Pick 1, no time clash)
-                  </span>
-                </h3>
-                <p className="mt-1 text-xs text-[#1F3FB0]">
-                  You <strong>must</strong> pick one contest from below whose timing does <strong>not</strong> clash with your first contest.
-                </p>
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                {CONTESTS.map((c) => {
+                  const selected = selectedNumbers.includes(c.number);
+                  const regCount = getContestTeamCount(c.number);
+                  const slotsLeft = c.slotCap ? Math.max(0, c.slotCap - regCount) : null;
+                  const isFull = c.slotCap ? slotsLeft === 0 : false;
+                  const clashesWithSelected =
+                    !selected &&
+                    selectedNumbers.length === 1 &&
+                    getScheduleClash(selectedNumbers[0], c.number).hasClash;
 
-                <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {ADDON_CONTESTS.map((c) => {
-                    const checked = addOnContests.includes(c.number);
-                    const clash = getScheduleClash(primaryContest, c.number);
-                    return (
-                      <button
-                        key={c.number}
-                        type="button"
-                        onClick={() => toggleAddOn(c.number)}
-                        aria-pressed={checked}
-                        className={`flex flex-col rounded-2xl border p-4 text-left transition ${
-                          checked && clash.hasClash
-                            ? 'border-[#B83A26] bg-[#FAF4F2] shadow-sm'
-                            : checked
-                            ? 'border-[#1F3FB0] bg-[#1F3FB0]/8 shadow-sm'
-                            : clash.hasClash
-                            ? 'border-[#B83A26]/35 bg-[#FAF4F2]/60 hover:border-[#B83A26]'
-                            : 'border-[#141414]/15 bg-[#EDEBE6]/80 hover:border-[#1F3FB0]/60'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span
-                            className={`text-[10px] font-bold tracking-wider uppercase ${
-                              clash.hasClash ? 'text-[#B83A26]' : 'text-[#1F3FB0]'
-                            }`}
+                  return (
+                    <button
+                      key={c.number}
+                      type="button"
+                      disabled={isFull}
+                      onClick={() => toggleContest(c.number)}
+                      aria-pressed={selected}
+                      className={`group relative flex flex-col rounded-2xl border p-4 text-left transition-all ${
+                        isFull
+                          ? 'cursor-not-allowed border-[#B83A26]/50 bg-[#FAF4F2] opacity-60'
+                          : selected && step1Clash.hasClash
+                          ? 'border-[#B83A26] bg-[#FAF4F2] shadow-sm'
+                          : selected
+                          ? 'border-[#1F3FB0] bg-[#1F3FB0]/8 shadow-md'
+                          : clashesWithSelected
+                          ? 'border-[#B83A26]/30 bg-[#FAF4F2]/50 hover:border-[#B83A26]'
+                          : 'border-[#141414]/15 bg-[#EDEBE6]/80 hover:border-[#1F3FB0]'
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <div
+                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#141414]/15 bg-[#EDEBE6]"
+                            style={{ color: c.accentColor }}
                           >
-                            Contest {c.number}
+                            <DynamicIcon name={c.icon} className="h-5 w-5" />
+                          </div>
+                          <div>
+                            <div className="text-[10px] font-bold tracking-wider text-[#6D6A63] uppercase">
+                              Contest {c.number} • {c.code}
+                            </div>
+                            <div className="font-display text-base font-bold text-[#141414]">
+                              {c.title}
+                            </div>
+                          </div>
+                        </div>
+
+                        <div
+                          className={`mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${
+                            selected && step1Clash.hasClash
+                              ? 'border-[#B83A26] bg-[#B83A26]'
+                              : selected
+                              ? 'border-[#1F3FB0] bg-[#1F3FB0]'
+                              : 'border-slate-300'
+                          }`}
+                        >
+                          {selected && <div className="h-2 w-2 rounded-full bg-[#EDEBE6]" />}
+                        </div>
+                      </div>
+
+                      <p className="mt-2.5 text-xs text-[#141414]">{c.tagline}</p>
+                      <p className="mt-1 text-[11px] text-[#6D6A63]">{c.timing}</p>
+
+                      <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] font-semibold">
+                        <span className="rounded-md bg-[#EDEBE6] px-2 py-0.5 text-[#141414]">
+                          {c.minTeamSize}–{c.maxTeamSize} Members
+                        </span>
+                        {c.crossBranchRequired && (
+                          <span className="inline-flex items-center gap-1 rounded-md bg-[#141414]/10 px-2 py-0.5 text-[#141414]">
+                            <GitBranch className="h-3 w-3" /> ≥2 Branches
                           </span>
-                          <div
-                            className={`flex h-5 w-5 items-center justify-center rounded-full border-2 ${
-                              checked && clash.hasClash
-                                ? 'border-[#B83A26] bg-[#B83A26]'
-                                : checked
-                                ? 'border-[#1F3FB0] bg-[#1F3FB0]'
-                                : 'border-slate-300'
-                            }`}
-                          >
-                            {checked && <div className="h-2 w-2 rounded-full bg-[#EDEBE6]" />}
-                          </div>
-                        </div>
-                        <div className="mt-2 font-display text-sm font-bold text-[#141414]">
-                          {c.title}
-                        </div>
-                        <div className="mt-1 text-[11px] text-[#6D6A63]">{c.timing}</div>
-                        {primaryContest && (
-                          <div
-                            className={`mt-2 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                              clash.hasClash
-                                ? 'bg-[#B83A26]/12 text-[#B83A26]'
-                                : 'bg-emerald-100 text-emerald-800'
-                            }`}
-                          >
-                            {clash.hasClash ? (
-                              <>
-                                <AlertTriangle className="h-3 w-3" /> Time Clash
-                              </>
-                            ) : (
-                              <>
-                                <Check className="h-3 w-3" /> Clash-free options available
-                              </>
-                            )}
-                          </div>
                         )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {step1Clash.hasClash && (
-                  <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#B83A26] bg-[#FAF4F2] px-4 py-3 text-xs font-semibold text-[#B83A26]">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>
-                      {step1Clash.reason} <strong>You cannot proceed with a time clash</strong> — please choose a non-clashing contest (Contest 10 with Reel, Short Film, or Photography Wall).
-                    </span>
-                  </div>
-                )}
-
-                {primaryContest && addOnContests.length === 0 && (
-                  <div className="mt-4 flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
-                    <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
-                    Please select 1 more contest from the list above to continue.
-                  </div>
-                )}
+                        {clashesWithSelected && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-[#B83A26]/12 px-2 py-0.5 font-bold text-[#B83A26]">
+                            <AlertTriangle className="h-3 w-3" /> Time Clash
+                          </span>
+                        )}
+                        {!selected && selectedNumbers.length === 1 && !clashesWithSelected && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 font-bold text-emerald-800">
+                            <Check className="h-3 w-3" /> No Clash Option
+                          </span>
+                        )}
+                        {c.slotCap ? (
+                          <span
+                            className={`ml-auto rounded-full px-2.5 py-0.5 font-bold ${
+                              isFull
+                                ? 'bg-[#FAF4F2] text-[#B83A26]'
+                                : 'bg-[#1F3FB0]/12 text-[#141414]'
+                            }`}
+                          >
+                            {isFull ? 'FULL (60/60)' : `${slotsLeft} / ${c.slotCap} Slots Left`}
+                          </span>
+                        ) : (
+                          <span className="ml-auto text-[#6D6A63]">{regCount} teams in</span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
+
+              {step1Clash.hasClash && (
+                <div className="flex items-start gap-2.5 rounded-2xl border border-[#B83A26] bg-[#FAF4F2] px-4 py-3 text-xs font-semibold text-[#B83A26]">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>
+                    {step1Clash.reason} <strong>You cannot proceed with a time clash</strong> — please choose a non-clashing pair (Contest 10 includes clash-free options).
+                  </span>
+                </div>
+              )}
+
+              {selectedNumbers.length < 2 && (
+                <div className="flex items-center gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900">
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-amber-700" />
+                  Please select <strong>{2 - selectedNumbers.length}</strong> more{' '}
+                  {2 - selectedNumbers.length === 1 ? 'contest' : 'contests'} to continue.
+                </div>
+              )}
             </div>
           )}
 
