@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { HeroSection } from '../components/HeroSection';
 import { QuickStatsStrip } from '../components/QuickStatsStrip';
+import { DepartmentStatsSection } from '../components/DepartmentStatsSection';
 import { ContestsExplorer } from '../components/ContestsExplorer';
 import { ScheduleTimeline } from '../components/ScheduleTimeline';
 import { RuleBookSection } from '../components/RuleBookSection';
@@ -16,6 +17,7 @@ export function HomePage() {
     <main className="relative z-10">
       <HeroSection />
       <QuickStatsStrip />
+      <DepartmentStatsSection />
       <ContestsExplorer onSelectContest={setSelectedContest} />
       <ScheduleTimeline />
       <RuleBookSection onSelectContest={setSelectedContest} />
