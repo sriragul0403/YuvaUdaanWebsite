@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { MapPin, FileDown, ArrowRight, Sparkles } from 'lucide-react';
 import { EVENT_CONFIG } from '../data/contests';
-import { NccLogo, SdgCellLogo, SrmTrpLogo, YuvaUdaanLogo } from './BrandLogos';
+import { SrmTrpLogo, YuvaUdaanLogo } from './BrandLogos';
 
 const RULE_BOOK_PDF_URL = '/yuva-udaan-2027-official-rule-book.pdf';
 
@@ -54,10 +54,8 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 md:grid-cols-2 md:items-start">
         <div>
           <YuvaUdaanLogo size="lg" />
-          <div className="mt-4 flex items-center gap-2.5">
-            <SrmTrpLogo compact />
-            <SdgCellLogo />
-            <NccLogo />
+          <div className="mt-4 flex items-center gap-3">
+            <SrmTrpLogo />
             <span className="text-xs font-semibold text-slate-600">SDG Cell &amp; NCC Unit</span>
           </div>
           <p className="mt-4 flex items-start gap-2 text-sm text-slate-600">

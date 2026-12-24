@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, ArrowRight, Megaphone } from 'lucide-react';
-import { NccLogo, SdgCellLogo, SrmTrpLogo, YuvaUdaanLogo } from './BrandLogos';
+import { SrmTrpLogo, YuvaUdaanLogo } from './BrandLogos';
 import { useApp } from '../context/AppContext';
 
 const NAV_LINKS = [
@@ -76,10 +76,8 @@ export function Navbar() {
             onClick={() => handleNavClick('#home')}
             className="flex shrink-0 items-center gap-2.5"
           >
-            <div className="hidden items-center gap-2 border-r border-slate-200 pr-3 xl:flex">
+            <div className="hidden items-center border-r border-slate-200 pr-3 lg:flex">
               <SrmTrpLogo />
-              <SdgCellLogo />
-              <NccLogo />
             </div>
             <YuvaUdaanLogo />
           </Link>
@@ -137,10 +135,8 @@ export function Navbar() {
             transition={{ duration: 0.22 }}
             className="mx-auto mt-2 w-[94%] overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-xl lg:hidden"
           >
-            <div className="mb-3 flex items-center justify-center gap-2.5 border-b border-slate-100 pb-3">
+            <div className="mb-3 flex items-center justify-center border-b border-slate-100 pb-3">
               <SrmTrpLogo compact />
-              <SdgCellLogo />
-              <NccLogo />
             </div>
             <div className="flex flex-col gap-1">
               {NAV_LINKS.map((item) => (

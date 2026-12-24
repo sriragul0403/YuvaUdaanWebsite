@@ -1,15 +1,15 @@
 export function SrmTrpLogo({ compact = false }: { compact?: boolean }) {
   return (
     <div
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-white ${
-        compact ? 'px-1.5 py-0.5' : 'px-2 py-1'
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white ${
+        compact ? 'px-2 py-1' : 'px-2.5 py-1'
       }`}
     >
       <img
         src="/srm-trp-logo.jpg"
         alt="SRM TRP Engineering College, Tiruchirappalli"
         className={`block w-auto object-contain ${
-          compact ? 'h-7' : 'h-8 xl:h-9'
+          compact ? 'h-9' : 'h-10 sm:h-11 xl:h-12'
         }`}
       />
     </div>
