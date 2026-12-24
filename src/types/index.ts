@@ -2,6 +2,8 @@ export type ContestType = 'primary' | 'addon';
 
 export type RegistrationStatus = 'Confirmed' | 'Checked-In' | 'Waitlist' | 'Disqualified';
 
+export type CertificateType = 'Participation' | 'Merit' | 'Winner';
+
 export interface JudgingCriterion {
   label: string;
   marks: number;
@@ -106,11 +108,14 @@ export interface Registration {
   leader: TeamLeader;
   members: TeamMember[]; // Additional members (leader is stored separately)
   status: RegistrationStatus;
+  certificateType?: CertificateType;
+  certificateAwardLabel?: string; // e.g., "1st Place", "Best Innovation"
   branches?: string[]; // Derived unique branches including leader
 }
 
 export interface AppSettings {
   registrationOpen: boolean;
+  certificatesOpen?: boolean;
   announcementBanner: string;
   registrationCloseDate: string; // ISO string
   updatedAt?: string;

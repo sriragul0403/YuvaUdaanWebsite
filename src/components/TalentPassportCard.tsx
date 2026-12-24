@@ -2,7 +2,8 @@ import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
 import { toPng } from 'html-to-image';
-import { Download, Share2, CheckCircle2, MapPin, Clock, Sparkles } from 'lucide-react';
+import { Download, Share2, CheckCircle2, MapPin, Clock, Sparkles, Award } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Registration } from '../types';
 import { EVENT_CONFIG, getContestByNumber, getPillarForContest } from '../data/contests';
 import { useApp } from '../context/AppContext';
@@ -18,15 +19,8 @@ export function TalentPassportCard({ registration }: { registration: Registratio
     .map((n) => getContestByNumber(n)?.shortTitle)
     .filter(Boolean);
 
-  const qrPayload = JSON.stringify({
-    teamId: registration.teamId,
-    team: registration.teamName,
-    contest: contest?.code || registration.contestCode,
-    problem: registration.problemStatementId || registration.contestSpecificData?.fashionTheme || '',
-    leader: registration.leader.fullName,
-    regNo: registration.leader.registerNumber,
-    event: 'Yuva Udaan 2027',
-  });
+  const certificateUrl = `https://yuva-udaan-2027-srm.web.app/certificate/${registration.teamId}`;
+  const qrPayload = certificateUrl;
 
   const handleDownloadPng = async () => {
     if (!cardRef.current) return;
@@ -160,7 +154,7 @@ export function TalentPassportCard({ registration }: { registration: Registratio
               fgColor="#0F172A"
             />
             <span className="mt-1.5 font-mono text-[9px] font-bold tracking-wider text-[#0F172A]">
-              SCAN AT CHECK-IN
+              SCAN FOR CERTIFICATE
             </span>
           </div>
         </div>
@@ -216,6 +210,13 @@ export function TalentPassportCard({ registration }: { registration: Registratio
           Share via WhatsApp
         </button>
       </div>
+      <Link
+        to={`/certificate/${registration.teamId}`}
+        className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 hover:underline"
+      >
+        <Award className="h-3.5 w-3.5" />
+        Open Team Certificates Page
+      </Link>
     </div>
   );
 }

@@ -29,6 +29,7 @@ const LOCAL_AUTH_KEY = 'yuva_udaan_2027_organiser_session';
 
 export const DEFAULT_SETTINGS: AppSettings = {
   registrationOpen: true,
+  certificatesOpen: false,
   announcementBanner: '',
   registrationCloseDate: EVENT_CONFIG.registrationCloseISO,
 };

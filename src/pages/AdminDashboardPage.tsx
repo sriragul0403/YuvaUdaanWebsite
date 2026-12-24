@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import * as XLSX from 'xlsx';
 import {
@@ -16,10 +17,11 @@ import {
   Power,
   RotateCcw,
   FileSpreadsheet,
+  Award,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { CONTESTS, getContestByNumber } from '../data/contests';
-import { DEPARTMENTS, Registration, RegistrationStatus, YEARS } from '../types';
+import { CertificateType, DEPARTMENTS, Registration, RegistrationStatus, YEARS } from '../types';
 import {
   createRegistration,
   deleteRegistration,
@@ -264,6 +266,29 @@ export function AdminDashboardPage() {
     }
   };
 
+  const handleQuickCertType = async (team: Registration, certType: CertificateType) => {
+    if (!team.id) return;
+    try {
+      await updateRegistration(team.id, { certificateType: certType });
+      showToast(`${team.teamId} certificate set to ${certType}`, 'success');
+    } catch {
+      showToast('Could not update certificate tier.', 'error');
+    }
+  };
+
+  const handleToggleCertificates = async () => {
+    const next = !settings.certificatesOpen;
+    try {
+      await updateSettings({ certificatesOpen: next });
+      showToast(
+        next ? 'Certificates are now OPEN for Checked-In teams.' : 'Certificates are now CLOSED.',
+        'success'
+      );
+    } catch {
+      showToast('Failed to update certificate release status.', 'error');
+    }
+  };
+
   return (
     <main className="relative z-10 mx-auto min-h-screen max-w-[1400px] px-4 pt-28 pb-16 sm:px-6">
       {/* Header Bar */}
@@ -292,6 +317,18 @@ export function AdminDashboardPage() {
           >
             <Power className="h-4 w-4" />
             Registrations: {settings.registrationOpen ? 'OPEN' : 'CLOSED'}
+          </button>
+
+          <button
+            onClick={handleToggleCertificates}
+            className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-bold transition ${
+              settings.certificatesOpen
+                ? 'border-emerald-600 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
+                : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'
+            }`}
+          >
+            <Award className="h-4 w-4" />
+            Certificates: {settings.certificatesOpen ? 'OPEN' : 'CLOSED'}
           </button>
 
           <button
@@ -478,6 +515,7 @@ export function AdminDashboardPage() {
                 <th className="px-4 py-3.5">Members</th>
                 <th className="px-4 py-3.5">Branches</th>
                 <th className="px-4 py-3.5">Status</th>
+                <th className="px-4 py-3.5">Certificate</th>
                 <th className="px-4 py-3.5 text-right">Actions</th>
               </tr>
             </thead>
@@ -540,7 +578,31 @@ export function AdminDashboardPage() {
                       </select>
                     </td>
                     <td className="px-4 py-3">
+                      <select
+                        value={team.certificateType || 'Participation'}
+                        onChange={(e) => handleQuickCertType(team, e.target.value as CertificateType)}
+                        className={`rounded-full border px-2.5 py-1 text-[10px] font-bold focus:outline-none ${
+                          team.certificateType === 'Winner'
+                            ? 'border-amber-400 bg-amber-50 text-amber-800'
+                            : team.certificateType === 'Merit'
+                            ? 'border-blue-300 bg-blue-50 text-blue-800'
+                            : 'border-slate-300 bg-white text-slate-700'
+                        }`}
+                      >
+                        <option value="Participation">Participation</option>
+                        <option value="Merit">Merit</option>
+                        <option value="Winner">Winner</option>
+                      </select>
+                    </td>
+                    <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-1.5">
+                        <Link
+                          to={`/certificate/${team.teamId}`}
+                          className="rounded-lg border border-amber-300 bg-amber-50 p-1.5 text-amber-700 transition hover:bg-amber-100"
+                          title="View / Download Team Certificates"
+                        >
+                          <Award className="h-3.5 w-3.5" />
+                        </Link>
                         <button
                           onClick={() => setViewTeam(team)}
                           className="rounded-lg border border-[#1F3FB0]/30 bg-[#1F3FB0]/8 p-1.5 text-[#1F3FB0] transition hover:bg-[#1F3FB0]/18"
@@ -569,7 +631,7 @@ export function AdminDashboardPage() {
               })}
               {filtered.length === 0 && (
                 <tr>
-                  <td colSpan={9} className="px-4 py-12 text-center text-sm text-[#6D6A63]">
+                  <td colSpan={10} className="px-4 py-12 text-center text-sm text-[#6D6A63]">
                     No team registrations match your current search/filters.
                   </td>
                 </tr>
