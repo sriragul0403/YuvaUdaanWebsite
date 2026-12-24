@@ -22,8 +22,8 @@ export const EVENT_CONFIG = {
     { role: 'Event Convenor', name: 'Mr. N. Periyasamy, AP, Mechanical', phone: '+91 98948 05100' },
     { role: 'Co-Convenor', name: 'Dr. E. Thanga Selvi, ASP, ECE', phone: '+91 96008 32418' },
     { role: 'Co-Convenor', name: 'Dr. V. Ashok Kumar, AP, EEE', phone: '+91 95789 49409' },
-    { role: 'Chief Coordinator', name: 'DHARSHINI S (II Year CSE)', phone: '+91 93458 11646' },
-    { role: 'Chief Coordinator', name: 'Kesava S (II Year ECE)', phone: '+91 94872 16307' },
+    { role: 'Student Coordinator', name: 'DHARSHINI S (II Year CSE)', phone: '+91 93458 11646' },
+    { role: 'Student Coordinator', name: 'Kesava S (II Year ECE)', phone: '+91 94872 16307' },
   ],
   entryFee: '₹0',
 };
@@ -44,7 +44,7 @@ export const CONTACT_GROUPS = [
     ],
   },
   {
-    title: 'Chief Coordinators',
+    title: 'Student Coordinators',
     members: [
       { name: 'DHARSHINI S', detail: 'II Year CSE', phone: '+91 93458 11646' },
       { name: 'Kesava S', detail: 'II Year ECE', phone: '+91 94872 16307' },

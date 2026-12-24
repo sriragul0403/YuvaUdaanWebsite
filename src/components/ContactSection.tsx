@@ -30,7 +30,7 @@ export function ContactSection() {
         </h2>
         <p className="mx-auto mt-3 max-w-2xl text-sm text-slate-600 sm:text-base">
           Questions about registration, rules, or contest logistics? Connect directly with our
-          Event Convenors, Co-Convenors, or Chief Coordinators.
+          Event Convenors, Co-Convenors, or Student Coordinators.
         </p>
       </motion.div>
 
