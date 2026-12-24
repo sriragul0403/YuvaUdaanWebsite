@@ -161,41 +161,51 @@ export const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplat
           <CornerFlourish color={theme.cornerColor} className="bottom-1.5 left-1.5 -rotate-90" />
           <CornerFlourish color={theme.cornerColor} className="right-1.5 bottom-1.5 rotate-180" />
 
-          {/* HEADER: Institutional Identity */}
+          {/* HEADER: Matches Official Event Poster Format */}
           <div className="relative z-10 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="overflow-hidden rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 shadow-sm">
+            <div className="w-[155px] shrink-0">
+              <div className="inline-flex overflow-hidden rounded-lg border border-slate-200 bg-white px-2 py-1.5 shadow-sm">
                 <img
                   src="/srm-trp-logo.jpg"
                   alt="SRM TRP Engineering College"
-                  className="block h-12 w-auto object-contain"
+                  className="block h-14 w-auto object-contain"
                 />
-              </div>
-              <div className="text-left">
-                <div
-                  style={{ fontFamily: '"Cinzel", serif', color: theme.accentPrimary }}
-                  className="text-[20px] font-extrabold tracking-[0.06em] uppercase leading-tight"
-                >
-                  {EVENT_CONFIG.collegeName}
-                </div>
-                <div className="text-[11px] font-semibold tracking-wide text-slate-600">
-                  (An Autonomous Institution • Approved by AICTE &amp; Affiliated to Anna University)
-                </div>
-                <div className="text-[10.5px] font-medium text-slate-500">
-                  {EVENT_CONFIG.collegeAddress}
-                </div>
               </div>
             </div>
 
-            <div className="text-right">
+            <div className="flex-1 text-center">
+              <div
+                style={{ fontFamily: '"Cinzel", serif', color: theme.accentPrimary }}
+                className="text-[22px] font-extrabold tracking-[0.05em] uppercase leading-tight"
+              >
+                SRM TRP ENGINEERING COLLEGE
+              </div>
+              <div
+                style={{ fontFamily: '"Cinzel", serif', color: theme.accentPrimary }}
+                className="text-[14px] font-bold tracking-[0.12em] uppercase leading-tight"
+              >
+                TIRUCHIRAPPALLI
+              </div>
+              <div className="mt-0.5 text-[11px] font-semibold text-slate-700">
+                (An Autonomous Institution)
+              </div>
+              <div className="text-[10px] font-medium text-slate-600">
+                (Approved by AICTE, New Delhi and Affiliated to Anna University, Chennai)
+              </div>
+              <div className="text-[10px] font-medium text-slate-500">
+                SRM Nagar, Near Samayapuram, Trichy – 621 105.
+              </div>
+              <div className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-slate-900/6 px-3.5 py-0.5 text-[10.5px] font-bold tracking-[0.06em] text-slate-800">
+                Jointly Organised by <span style={{ color: theme.accentPrimary }}>SDG Cell &amp; NCC Cell</span>
+              </div>
+            </div>
+
+            <div className="w-[155px] shrink-0 text-right">
               <div
                 style={{ background: theme.badgeBg, color: theme.badgeText }}
                 className="inline-flex items-center gap-2 rounded-full px-5 py-1.5 text-[11px] font-extrabold tracking-[0.22em] uppercase shadow-md"
               >
                 <span>{theme.label}</span>
-              </div>
-              <div className="mt-1.5 text-[10px] font-bold tracking-[0.14em] text-slate-500 uppercase">
-                Jointly Organised by {EVENT_CONFIG.organizers}
               </div>
             </div>
           </div>
@@ -280,7 +290,7 @@ export const CertificateTemplate = forwardRef<HTMLDivElement, CertificateTemplat
                 Convenor
               </div>
               <div className="text-[10.5px] font-medium text-slate-500">
-                Yuva Udaan 2027 • SDG Cell &amp; NCC
+                Yuva Udaan 2027
               </div>
             </div>
 
