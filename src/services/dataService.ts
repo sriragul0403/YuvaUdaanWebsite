@@ -394,106 +394,53 @@ export async function updateSettings(partial: Partial<AppSettings>): Promise<voi
 }
 
 export function subscribeAuth(callback: (user: AuthUserLite | null) => void): () => void {
-  authListeners.add(callback);
-
-  const raw = sessionStorage.getItem(LOCAL_AUTH_KEY);
-  if (raw) {
-    try {
-      callback(JSON.parse(raw));
-    } catch {
-      sessionStorage.removeItem(LOCAL_AUTH_KEY);
-      callback(null);
-    }
-  } else if (isFirebaseConfigured && auth) {
+  if (isFirebaseConfigured && auth) {
     return onAuthStateChanged(auth, (fbUser: User | null) => {
       if (fbUser) {
-        callback({ uid: fbUser.uid, email: fbUser.email || 'organiser', isDemo: false });
+        callback({ uid: fbUser.uid, email: fbUser.email || 'Organiser', isDemo: false });
       } else {
-        const sessionRaw = sessionStorage.getItem(LOCAL_AUTH_KEY);
-        callback(sessionRaw ? JSON.parse(sessionRaw) : null);
+        callback(null);
       }
     });
-  } else {
-    callback(null);
   }
 
+  authListeners.add(callback);
+  const raw = sessionStorage.getItem(LOCAL_AUTH_KEY);
+  callback(raw ? JSON.parse(raw) : null);
   return () => {
     authListeners.delete(callback);
   };
 }
 
-const ORGANISER_LOCK_KEY = 'yuva_udaan_2027_organiser_lock';
-const MAX_PIN_ATTEMPTS = 5;
-const LOCKOUT_MS = 15 * 60 * 1000;
-
-async function sha256Hex(input: string): Promise<string> {
-  const bytes = new TextEncoder().encode(input);
-  const hashBuf = await crypto.subtle.digest('SHA-256', bytes);
-  return Array.from(new Uint8Array(hashBuf))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
-function timingSafeEqual(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  }
-  return diff === 0;
-}
-
 export async function signInOrganiserWithPin(pin: string): Promise<AuthUserLite> {
-  const expectedSalt = String(import.meta.env.VITE_ORGANISER_PIN_SALT || '').trim();
-  const expectedHash = String(import.meta.env.VITE_ORGANISER_PIN_HASH || '').trim().toLowerCase();
-  if (!expectedSalt || !expectedHash) {
-    throw new Error('Organiser PIN is not configured yet.');
+  const cleanedPin = pin.trim();
+  if (!cleanedPin) {
+    throw new Error('Please enter the organiser PIN.');
   }
 
-  // Check rate-limit lockout
-  let lockState = { attempts: 0, lockedUntil: 0 };
-  try {
-    const raw = localStorage.getItem(ORGANISER_LOCK_KEY);
-    if (raw) lockState = { ...lockState, ...JSON.parse(raw) };
-  } catch {
-    // ignore storage errors
-  }
-
-  const now = Date.now();
-  if (lockState.lockedUntil > now) {
-    const minsLeft = Math.ceil((lockState.lockedUntil - now) / 60000);
-    throw new Error(`Too many wrong attempts. Try again in ${minsLeft} min.`);
-  }
-
-  const actualHash = await sha256Hex(`${expectedSalt}:${pin.trim()}`);
-  if (!timingSafeEqual(actualHash, expectedHash)) {
-    const nextAttempts = (lockState.lockedUntil && lockState.lockedUntil <= now ? 0 : lockState.attempts) + 1;
-    if (nextAttempts >= MAX_PIN_ATTEMPTS) {
-      localStorage.setItem(
-        ORGANISER_LOCK_KEY,
-        JSON.stringify({ attempts: 0, lockedUntil: now + LOCKOUT_MS })
-      );
-      throw new Error('Too many wrong attempts. Locked for 15 minutes.');
+  // Real backend verification via Firebase Auth (no PIN or hash stored in frontend!)
+  if (isFirebaseConfigured && auth) {
+    const email = String(import.meta.env.VITE_ORGANISER_EMAIL || 'organiser@yuvaudaan.srmtrp').trim();
+    try {
+      const cred = await signInWithEmailAndPassword(auth, email, cleanedPin);
+      return { uid: cred.user.uid, email: cred.user.email || 'Organiser', isDemo: false };
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/too-many-requests') {
+        throw new Error('Too many failed attempts. Please wait a few minutes and try again.');
+      }
+      if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found'
+      ) {
+        throw new Error('Incorrect organiser PIN. Please try again.');
+      }
+      throw new Error('Could not sign in. Please check your internet connection and retry.');
     }
-    localStorage.setItem(
-      ORGANISER_LOCK_KEY,
-      JSON.stringify({ attempts: nextAttempts, lockedUntil: 0 })
-    );
-    const remaining = MAX_PIN_ATTEMPTS - nextAttempts;
-    throw new Error(`Incorrect PIN. ${remaining} attempt${remaining === 1 ? '' : 's'} remaining.`);
   }
 
-  // Clear lockout on success
-  localStorage.removeItem(ORGANISER_LOCK_KEY);
-
-  const user: AuthUserLite = {
-    uid: 'organiser-pin',
-    email: 'Organiser',
-    isDemo: !isFirebaseConfigured,
-  };
-  sessionStorage.setItem(LOCAL_AUTH_KEY, JSON.stringify(user));
-  authListeners.forEach((cb) => cb(user));
-  return user;
+  throw new Error('Firebase Auth is not configured in this environment.');
 }
 
 export async function signInAdmin(email: string, password: string): Promise<AuthUserLite> {

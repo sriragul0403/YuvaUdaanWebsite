@@ -3,7 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isAdmin() {
       return request.auth != null && request.auth.uid in [
-        '65JLc2G3f1MJ4u7zbLYFOYTV5RI2' // ragul@gmail.com
+        '839qrbOLLoNFNZh0VMzXRpg5CXP2'
       ];
     }
 
