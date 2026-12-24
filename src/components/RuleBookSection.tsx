@@ -77,7 +77,7 @@ function AnimatedEventPoster() {
         className="group relative overflow-hidden rounded-3xl shadow-[0_28px_60px_-20px_rgba(15,23,42,0.28)]"
       >
         <img
-          src="/yuva-udaan-2027-poster.jpg?v=2"
+          src="/yuva-udaan-2027-poster.jpg?v=3"
           alt="Yuva Udaan 2027 Official Event Poster — SRM TRP Engineering College"
           className="block h-auto w-full select-none"
           draggable={false}
