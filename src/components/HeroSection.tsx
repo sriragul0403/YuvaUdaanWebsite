@@ -105,6 +105,9 @@ export function HeroSection() {
           <p className="text-xs font-bold tracking-[0.22em] text-slate-600 uppercase sm:text-sm">
             {EVENT_CONFIG.organizers}
           </p>
+          <span className="mt-1.5 inline-flex items-center rounded-full border border-amber-300 bg-amber-50 px-3.5 py-1 text-[11px] font-bold tracking-wide text-amber-900 shadow-xs">
+            Exclusively for Students of SRM TRP Engineering College
+          </span>
         </motion.div>
 
         {/* Kinetic Editorial Headline */}

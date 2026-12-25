@@ -62,6 +62,7 @@ export interface Contest {
 export interface TeamMember {
   fullName: string;
   registerNumber: string;
+  college?: string;
   department: string;
   year: string;
 }
@@ -136,6 +137,8 @@ export interface ScheduleItem {
   category: 'checkin' | 'ceremony' | 'contest' | 'break' | 'finals' | 'awards';
   icon: string;
 }
+
+export const COLLEGES = ['SRM TRP Engineering College'] as const;
 
 export const DEPARTMENTS = [
   'CSE',
