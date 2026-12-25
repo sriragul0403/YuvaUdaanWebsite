@@ -149,6 +149,7 @@ export const DEPARTMENTS = [
   'MECH',
   'CIVIL',
   'AIML',
+  'MBA',
 ] as const;
 
 export const YEARS = ['1st Year', '2nd Year', '3rd Year', '4th Year'] as const;
