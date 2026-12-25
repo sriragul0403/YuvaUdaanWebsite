@@ -4,7 +4,7 @@ import { MapPin, FileDown, ArrowRight, Sparkles } from 'lucide-react';
 import { EVENT_CONFIG } from '../data/contests';
 import { SrmTrpLogo, YuvaUdaanLogo } from './BrandLogos';
 
-const RULE_BOOK_PDF_URL = '/yuva-udaan-2027-official-rule-book.pdf';
+const RULE_BOOK_PDF_URL = '/yuva-udaan-2027-official-rule-book.pdf?v=2';
 
 export function Footer() {
   return (

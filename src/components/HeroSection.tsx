@@ -208,7 +208,7 @@ export function HeroSection() {
           </button>
 
           <a
-            href="/yuva-udaan-2027-official-rule-book.pdf"
+            href="/yuva-udaan-2027-official-rule-book.pdf?v=2"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-glass inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm"
