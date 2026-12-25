@@ -130,7 +130,7 @@ export function RuleBookSection(_props: {
 
         <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
           <a
-            href="/yuva-udaan-2027-official-rule-book.pdf?v=2"
+            href="/yuva-udaan-2027-official-rule-book.pdf?v=3"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-gold inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm"
@@ -139,7 +139,7 @@ export function RuleBookSection(_props: {
             View Official Rule Book (PDF)
           </a>
           <a
-            href="/yuva-udaan-2027-official-rule-book.pdf?v=2"
+            href="/yuva-udaan-2027-official-rule-book.pdf?v=3"
             download="Yuva-Udaan-2027-Official-Rule-Book.pdf"
             className="btn-glass inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm"
           >
