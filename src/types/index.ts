@@ -81,6 +81,7 @@ export interface ContestSpecificData {
   // Contest 2: Yuva Bazaar (add-on)
   stallName?: string;
   productCategory?: string;
+  productCategoryOther?: string;
   priceRange?: string;
   lyricsCornerSlot?: boolean;
   // Contest 4: Net-Zero Campus
@@ -176,6 +177,7 @@ export const PRODUCT_CATEGORIES = [
   '3D Prints',
   'Electronics Kits',
   'Plants',
+  'Other',
 ] as const;
 
 export const WASTE_CATEGORIES = [

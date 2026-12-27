@@ -317,6 +317,9 @@ export function RegisterPage() {
       if (!specificData.stallName?.trim() || !specificData.productCategory || !specificData.priceRange?.trim()) {
         return { ok: false, msg: 'Complete Yuva Bazaar stall name, category, and price range.' };
       }
+      if (specificData.productCategory === 'Other' && !specificData.productCategoryOther?.trim()) {
+        return { ok: false, msg: 'Please specify your product in the "Other" field.' };
+      }
     }
 
     if (selectedContest.number === 7 && !specificData.wasteCategory) {
@@ -904,7 +907,11 @@ export function RegisterPage() {
                     </label>
                     <select
                       value={specificData.productCategory || ''}
-                      onChange={(e) => updateSpecific('productCategory', e.target.value)}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        updateSpecific('productCategory', val);
+                        if (val !== 'Other') updateSpecific('productCategoryOther', undefined);
+                      }}
                       className="glass-input w-full rounded-xl px-4 py-3 text-sm"
                     >
                       <option value="">Select category...</option>
@@ -913,6 +920,20 @@ export function RegisterPage() {
                       ))}
                     </select>
                   </div>
+                  {specificData.productCategory === 'Other' && (
+                    <div className="sm:col-span-2">
+                      <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
+                        Specify Your Product * <span className="font-normal text-[#6D6A63]">(No food items)</span>
+                      </label>
+                      <input
+                        type="text"
+                        value={specificData.productCategoryOther || ''}
+                        onChange={(e) => updateSpecific('productCategoryOther', e.target.value)}
+                        placeholder="Describe your handmade product"
+                        className="glass-input w-full rounded-xl px-4 py-3 text-sm"
+                      />
+                    </div>
+                  )}
                   <div>
                     <label className="mb-1.5 block text-xs font-semibold text-[#141414]">
                       Price Range *
