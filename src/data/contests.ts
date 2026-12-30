@@ -8,8 +8,8 @@ export const EVENT_CONFIG = {
   eventDayFullLabel: 'Friday, 8 January 2027',
   eventTimeLabel: '10:00 AM – 5:00 PM',
   reportingTimeLabel: '9:00 AM',
-  registrationCloseISO: '2026-12-31T23:59:59+05:30',
-  registrationCloseLabel: '31 December 2026',
+  registrationCloseISO: '2027-01-03T23:59:59+05:30',
+  registrationCloseLabel: '3 January 2027',
   submissionDeadlineLabel: '5 January 2027',
   problemCardDeadline: '31 December 2026',
   ds6IdeaNoteDeadline: '2 January 2027',
@@ -55,7 +55,7 @@ export const CONTACT_GROUPS = [
 
 export const KEY_DATES: KeyDateItem[] = [
   { date: '22–31 Dec', description: 'Winter vacation: Community Connect teams visit communities & collect problem statements. Net-Zero teams collect campus data.', who: 'Contest 1, Contest 4' },
-  { date: '31 Dec', description: 'Online registration closes', who: 'Everyone', highlight: true },
+  { date: '3 Jan', description: 'Online registration closes', who: 'Everyone', highlight: true },
   { date: '29 Dec–5 Jan', description: 'Contest 11 teams design and build their solution', who: 'Contest 11' },
   { date: '31 Dec', description: 'Contest 1 teams submit the signed Problem Card', who: 'Contest 1' },
   { date: '2 Jan', description: 'DS-6 own-idea paragraph due', who: 'Contest 5' },
@@ -126,7 +126,7 @@ export const CONTESTS: Contest[] = [
     budgetLimit: 'Prototype up to ₹5,000 (₹0 ideas welcome)',
     aim: 'During the winter vacation, find a real problem in a real community (excluding Thathamangalam) and propose a solution, with proof that you were there.',
     whatYouDo: [
-      'Register by 31 Dec with your community and a contact person.',
+      'Register by 3 Jan with your community and a contact person.',
       'Visit between 22 and 31 Dec: at least 3 members, daytime, talk to at least 10 people.',
       'Write and sign the Problem Card by 31 Dec. (Written permission needed for schools & anganwadis.)',
       'Build a first solution and show it to at least 5 community members (1–5 Jan).',
@@ -172,7 +172,7 @@ export const CONTESTS: Contest[] = [
     venue: 'Ground Floor',
     timing: 'Set-up 10:00 AM • Open 11:00 AM–4:00 PM • Report sales 3:30 PM',
     submissionDeadline: 'None (register your stall)',
-    submissionRequired: 'Nothing (register your stall by 31 Dec)',
+    submissionRequired: 'Nothing (register your stall by 3 Jan)',
     facultyCoordinator: 'Mr. N. Periyasamy, AP, Mech',
     facultyPhone: '+91 98948 05100',
     studentCoordinators: 'Rohith – Mechanical • Stephen Raj – Mechanical',
@@ -661,7 +661,7 @@ export const CONTESTS: Contest[] = [
     aim: 'The college has already collected the problems of Thathamangalam village (56 field surveys, pop. 2,500). Propose the best practical solution to one of TH-01 to TH-10. Top 3 solutions are recommended for adoption in the village!',
     whatYouDo: [
       'Collect the Thathamangalam Problem Statement Sheet from your Contest Coordinator.',
-      'Register by 31 Dec and choose ONE statement ID (TH-01 to TH-10, max 4 teams/ID).',
+      'Register by 3 Jan and choose ONE statement ID (TH-01 to TH-10, max 4 teams/ID).',
       'Study the survey data & photographs. A visit is optional (with faculty permission).',
       'Design and build your solution from 29 Dec to 5 Jan.',
       'Submit a 2-page Solution Proposal by 5 Jan (problem understanding, solution & sketch, materials/cost ≤ ₹5,000, who maintains it, success metric).',
@@ -920,7 +920,7 @@ export function getPillarForContest(num: number): { name: 'Create' | 'Serve' | '
 }
 
 export const PATHWAY_STEPS = [
-  { step: 1, title: 'Register', date: 'by 31 Dec' },
+  { step: 1, title: 'Register', date: 'by 3 Jan' },
   { step: 2, title: 'Prepare', date: '22 Dec–4 Jan' },
   { step: 3, title: 'Submit', date: '5 Jan' },
   { step: 4, title: 'Rehearse', date: '6–7 Jan' },
@@ -942,7 +942,7 @@ export const VENUE_MAP = [
 
 export const GENERAL_REGULATIONS = [
   { article: 'Article 2', title: 'Eligibility', text: 'Every student, any year, any branch. Each participant can participate in ONE contest from 1 to 11.' },
-  { article: 'Article 3', title: 'Registration', text: 'Free and online; closes 31 December. You receive a Team ID and a QR Talent Passport. Contest 1 teams name a community & contact person; Contest 11 teams choose one TH ID.' },
+  { article: 'Article 3', title: 'Registration', text: 'Free and online; closes 3 January. You receive a Team ID and a QR Talent Passport. Contest 1 teams name a community & contact person; Contest 11 teams choose one TH ID.' },
   { article: 'Article 4', title: 'Reporting', text: 'Reach your venue 30 minutes early. A team more than 15 minutes late may be disqualified. Check in with your Talent Passport from 9:00 to 10:00 AM.' },
   { article: 'Article 5', title: 'Integrity', text: 'Work must be your own. Open-source tools and pre-trained models are allowed with credit. Fake proof or copied work means disqualification.' },
   { article: 'Article 6', title: 'Safety', text: 'Follow volunteers and the Safety Officer. Goggles at soldering and workshop areas. Never open electrical panels or touch live wiring. No hazardous waste.' },

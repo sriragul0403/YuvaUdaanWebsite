@@ -24,7 +24,7 @@ export function Footer() {
               <Sparkles className="h-3.5 w-3.5 text-[#D97706]" /> Ready for 8 January 2027?
             </span>
             <h2 className="mt-4 font-display text-3xl font-extrabold text-[#0F172A] sm:text-5xl">
-              Lock Your Team Spot <span className="text-gold-gradient">Before 31 Dec</span>
+              Lock Your Team Spot <span className="text-gold-gradient">Before 3 Jan</span>
             </h2>
             <p className="mx-auto mt-3 max-w-xl text-sm text-slate-600 sm:text-base">
               Takes under 2 minutes. Zero fees, no account needed, instant QR Digital Talent Passport!
