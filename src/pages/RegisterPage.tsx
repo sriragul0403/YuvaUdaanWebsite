@@ -26,6 +26,8 @@ import {
   FASHION_THEMES,
   KALA_SUB_EVENTS,
   getContestByNumber,
+  isRegistrationDeadlinePassed,
+  isRegistrationOpenNow,
 } from '../data/contests';
 import {
   CAMPUS_PLACES,
@@ -413,6 +415,14 @@ export function RegisterPage() {
   };
 
   const handleSubmit = async () => {
+    if (!isRegistrationOpenNow(settings.registrationOpen)) {
+      setErrorMsg(
+        isRegistrationDeadlinePassed()
+          ? `Online registration closed automatically on ${EVENT_CONFIG.registrationCloseLabel} at 11:59 PM IST.`
+          : 'Online registration is currently closed by the organizers.'
+      );
+      return;
+    }
     if (!selectedContest || !agreed) {
       setErrorMsg('Please confirm the rules declaration checkbox before submitting.');
       return;
@@ -456,8 +466,9 @@ export function RegisterPage() {
     }
   };
 
-  // Closed Gate
-  if (!settings.registrationOpen && step !== 5) {
+  // Closed Gate (manual toggle OR automatic deadline cutoff)
+  const deadlinePassed = isRegistrationDeadlinePassed();
+  if (!isRegistrationOpenNow(settings.registrationOpen) && step !== 5) {
     return (
       <main className="relative z-10 mx-auto flex min-h-screen max-w-2xl items-center justify-center px-4 pt-28 pb-16">
         <div className="glass-card-strong w-full rounded-3xl p-8 text-center">
@@ -466,7 +477,9 @@ export function RegisterPage() {
             Registrations Are Closed
           </h1>
           <p className="mt-2 text-sm text-[#141414]">
-            The online registration portal for Yuva Udaan 2027 is currently paused by the organizers.
+            {deadlinePassed
+              ? `The online registration deadline (${EVENT_CONFIG.registrationCloseLabel}, 11:59 PM IST) has passed and registration has closed automatically.`
+              : 'The online registration portal for Yuva Udaan 2027 is currently paused by the organizers.'}{' '}
             For spot-entry queries, contact the SDG Cell &amp; NCC helpdesk.
           </p>
           <Link to="/" className="btn-gold mt-6 inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm">

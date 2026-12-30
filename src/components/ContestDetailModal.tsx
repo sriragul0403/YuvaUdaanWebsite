@@ -18,7 +18,7 @@ import {
   Phone,
 } from 'lucide-react';
 import { Contest } from '../types';
-import { getContestPoster, getPillarForContest } from '../data/contests';
+import { getContestPoster, getPillarForContest, isRegistrationOpenNow } from '../data/contests';
 import { DynamicIcon } from './ContestIcon';
 import { useApp } from '../context/AppContext';
 
@@ -454,15 +454,15 @@ export function ContestDetailModal({ contest, onClose }: Props) {
             <div className="shrink-0 border-t border-[#E4E2DC] bg-white px-4 py-3.5 sm:px-8 sm:py-4">
               <button
                 onClick={handleRegister}
-                disabled={isFull || !settings.registrationOpen}
+                disabled={isFull || !isRegistrationOpenNow(settings.registrationOpen)}
                 className="btn-gold flex w-full items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-sm sm:text-base"
               >
-                {!settings.registrationOpen
+                {!isRegistrationOpenNow(settings.registrationOpen)
                   ? 'Registrations Closed'
                   : isFull
                     ? 'All 60 Slots Filled'
                     : `Register for Contest ${contest.number}`}
-                {!isFull && settings.registrationOpen && <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />}
+                {!isFull && isRegistrationOpenNow(settings.registrationOpen) && <ArrowRight className="h-4 w-4 sm:h-5 sm:w-5" />}
               </button>
               <p className="mt-1.5 text-center text-[11px] text-slate-500">
                 Opens the 5-step form with {contest.shortTitle} auto-selected in Step 1.

@@ -4,7 +4,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, BookOpen, Compass, FileDown, Sparkles } from 'lucide-react';
 import { CountdownTimer } from './CountdownTimer';
 import { MarqueeTicker } from './MarqueeTicker';
-import { EVENT_CONFIG, SPIRIT_QUOTE, THREE_PILLARS } from '../data/contests';
+import { EVENT_CONFIG, SPIRIT_QUOTE, THREE_PILLARS, isRegistrationOpenNow } from '../data/contests';
 import { useApp } from '../context/AppContext';
 
 export function HeroSection() {
@@ -187,7 +187,7 @@ export function HeroSection() {
           transition={{ duration: 0.6, delay: 0.4 }}
           className="mt-7 flex w-full max-w-md flex-col items-stretch justify-center gap-3 sm:max-w-none sm:flex-row sm:items-center"
         >
-          {settings.registrationOpen ? (
+          {isRegistrationOpenNow(settings.registrationOpen) ? (
             <Link
               to="/register"
               className="btn-gold group inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3 text-sm"
@@ -211,7 +211,7 @@ export function HeroSection() {
           </button>
 
           <a
-            href="/yuva-udaan-2027-official-rule-book.pdf?v=3"
+            href="/yuva-udaan-2027-official-rule-book.pdf?v=4"
             target="_blank"
             rel="noopener noreferrer"
             className="btn-glass inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 text-sm"

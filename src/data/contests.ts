@@ -29,6 +29,14 @@ export const EVENT_CONFIG = {
   whatsappGroupUrl: 'https://chat.whatsapp.com/EVTd4Gx3nbnDQt10dcoARM?mode=gi_t',
 };
 
+export function isRegistrationDeadlinePassed(now: number = Date.now()): boolean {
+  return now > new Date(EVENT_CONFIG.registrationCloseISO).getTime();
+}
+
+export function isRegistrationOpenNow(manualOpen: boolean, now: number = Date.now()): boolean {
+  return manualOpen && !isRegistrationDeadlinePassed(now);
+}
+
 export const CONTACT_GROUPS = [
   {
     title: 'Event Convenor(s)',
